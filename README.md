@@ -1,1 +1,11 @@
-# repo-template
+
+  # study-with-someone
+
+  This is a code bundle for study-with-someone.
+
+  ## Running the code
+
+  Run `npm i` to install the dependencies.
+
+  Run `npm run dev` to start the development server.
+  
