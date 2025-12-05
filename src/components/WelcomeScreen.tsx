@@ -1,6 +1,6 @@
 import { Video } from "lucide-react";
 import { Button } from "./ui/button";
-import logoImage from "figma:asset/f7beb9b41a30279993fbc18033c1f3ae4aac32e5.png";
+import logoImage from "../assets/text_logo.webp";
 import { useTranslation } from "../utils/i18n";
 
 interface WelcomeScreenProps {

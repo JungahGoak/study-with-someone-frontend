@@ -11,8 +11,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { Button } from "./ui/button";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useTranslation } from "../utils/i18n";
-import image1 from "figma:asset/3e30b03941b485099baf05622054357363e14f7f.png";
-import image2 from "figma:asset/0537ba3aba1851a7658a0186696d7c0c0edb38c8.png";
+import image1 from "../assets/help_one.webp";
+import image2 from "../assets/help_two.webp";
 
 export function HelpButton() {
   const [isOpen, setIsOpen] = useState(false);

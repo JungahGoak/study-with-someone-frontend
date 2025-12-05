@@ -1,4 +1,4 @@
-import backgroundImage from 'figma:asset/1a10ac128e548b0c828187a2672df72dc87bd07e.png';
+import backgroundImage from '../assets/background.webp';
 
 interface PixelBackgroundProps {
   zoom?: boolean;

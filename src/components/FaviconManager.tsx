@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import faviconImage from "figma:asset/474b875080095a39e138e2522e986e1fa84ab84a.png";
+import faviconImage from "../assets/favicon.webp";
 
 export function FaviconManager() {
   useEffect(() => {
