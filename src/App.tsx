@@ -120,7 +120,22 @@ export default function App() {
         setAppState("welcome");
       } else {
         console.log('⚠️ [APP] Server connection failed, continuing anyway...');
-        // Fallback mode when server unavailable
+        // Fallback mode: request camera directly since WebSocket didn't trigger it
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          });
+          setLocalStream(stream);
+          console.log('✅ [APP] Local stream acquired in fallback mode');
+        } catch (camError) {
+          if (isPermissionError(camError)) {
+            setShowPermissionDialog(true);
+            setAppState("welcome");
+            return;
+          }
+          console.error('❌ [APP] Camera failed in fallback mode:', camError);
+        }
         setTimeout(() => {
           console.log('⚠️ [APP] Transition to connected screen (fallback mode)');
           setAppState("connected");
