@@ -34,6 +34,16 @@ const translations = {
     allowCamera: "허용",
     cancel: "취소",
 
+    // AvatarModeDialog
+    avatarModeTitle: "아바타 모드를 사용하시겠어요?",
+    avatarModeDescription: "아바타 모드를 활성화하면 통화 중 영상 속 사람이 픽셀 캐릭터로 표시됩니다.",
+    useAvatarMode: "아바타 모드 사용",
+    startCall: "통화 시작",
+    
+    // Avatar controls
+    showMeAsAvatar: "내 모습을 아바타로 표시",
+    showOtherAsAvatar: "상대방을 아바타로 보기",
+
     // HelpDialog
     helpTitle: "HELP",
     close: "CLOSE",
@@ -98,6 +108,16 @@ const translations = {
       "Please allow camera access for video streaming.",
     allowCamera: "Allow Camera",
     cancel: "Cancel",
+
+    // AvatarModeDialog
+    avatarModeTitle: "Use Avatar Mode?",
+    avatarModeDescription: "When enabled, people in videos will be displayed as pixel characters during the call.",
+    useAvatarMode: "Use Avatar Mode",
+    startCall: "START CALL",
+    
+    // Avatar controls
+    showMeAsAvatar: "Show me as avatar",
+    showOtherAsAvatar: "Show other as avatar",
 
     // HelpDialog
     helpTitle: "HELP",

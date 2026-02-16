@@ -6,6 +6,7 @@ import { MatchingScreen } from "./components/MatchingScreen";
 import { ConnectedScreen } from "./components/ConnectedScreen";
 import { ResultScreen } from "./components/ResultScreen";
 import { CameraPermissionDialog } from "./components/CameraPermissionDialog";
+import { AvatarModeDialog } from "./components/AvatarModeDialog";
 import { HelpButton } from "./components/HelpButton";
 import {
   WebRTCService,
@@ -28,6 +29,10 @@ export default function App() {
     useState<MediaStream | null>(null);
   const [showPermissionDialog, setShowPermissionDialog] =
     useState(false);
+  const [showAvatarDialog, setShowAvatarDialog] = useState(false);
+  const [avatarModeEnabled, setAvatarModeEnabled] = useState(false);
+  const [showMeAsAvatar, setShowMeAsAvatar] = useState(false);
+  const [showOtherAsAvatar, setShowOtherAsAvatar] = useState(false);
   const [testElapsedTime, setTestElapsedTime] = useState(0);
 
   const webrtcRef = useRef<WebRTCService | null>(null);
@@ -88,7 +93,7 @@ export default function App() {
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('🚀 [APP] Starting connection process...');
     console.log('🚀 [APP] Target URL:', WS_URL);
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('━━━━━���━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     
     try {
       console.log('📞 [APP] Calling webrtc.connect()...');
@@ -139,6 +144,21 @@ export default function App() {
   };
 
   const handleStart = async () => {
+    // Show avatar mode dialog first
+    setShowAvatarDialog(true);
+  };
+
+  const handleAvatarDialogConfirm = async (enableAvatarMode: boolean) => {
+    setShowAvatarDialog(false);
+    setAvatarModeEnabled(enableAvatarMode);
+    
+    // If avatar mode is enabled, turn on both toggles by default
+    if (enableAvatarMode) {
+      setShowMeAsAvatar(true);
+      setShowOtherAsAvatar(true);
+    }
+    
+    // Proceed with connection
     setAppState("matching");
     clearMatchingTimeout();
     await connectAndTransition();
@@ -166,6 +186,9 @@ export default function App() {
     setAppState("welcome");
     resetConnectionState();
     setTestElapsedTime(0);
+    setAvatarModeEnabled(false);
+    setShowMeAsAvatar(false);
+    setShowOtherAsAvatar(false);
   };
 
   const handleResultRetry = handleStart;
@@ -183,6 +206,12 @@ export default function App() {
 
       {/* Help Button */}
       <HelpButton />
+
+      {/* Avatar Mode Dialog */}
+      <AvatarModeDialog
+        isOpen={showAvatarDialog}
+        onConfirm={handleAvatarDialogConfirm}
+      />
 
       {/* Camera Permission Dialog */}
       <CameraPermissionDialog
@@ -207,6 +236,18 @@ export default function App() {
           receivingFrom={receivingFrom || "연결 중..."}
           localStream={localStream}
           remoteStream={remoteStream}
+          showMeAsAvatar={avatarModeEnabled && showMeAsAvatar}
+          showOtherAsAvatar={avatarModeEnabled && showOtherAsAvatar}
+          onToggleMyAvatar={
+            avatarModeEnabled
+              ? () => setShowMeAsAvatar(!showMeAsAvatar)
+              : undefined
+          }
+          onToggleOtherAvatar={
+            avatarModeEnabled
+              ? () => setShowOtherAsAvatar(!showOtherAsAvatar)
+              : undefined
+          }
         />
       )}
 
