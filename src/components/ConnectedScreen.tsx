@@ -6,8 +6,6 @@ import { useTranslation } from "../utils/i18n";
 
 interface ConnectedScreenProps {
   onDisconnect: (elapsedTime: number) => void;
-  sendingTo: string;
-  receivingFrom: string;
   localStream?: MediaStream | null;
   remoteStream?: MediaStream | null;
   showMeAsAvatar?: boolean;
@@ -18,8 +16,6 @@ interface ConnectedScreenProps {
 
 export function ConnectedScreen({
   onDisconnect,
-  sendingTo,
-  receivingFrom,
   localStream,
   remoteStream,
   showMeAsAvatar = false,

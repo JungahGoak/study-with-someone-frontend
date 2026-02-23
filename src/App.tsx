@@ -30,7 +30,6 @@ export default function App() {
   const [showPermissionDialog, setShowPermissionDialog] =
     useState(false);
   const [showAvatarDialog, setShowAvatarDialog] = useState(false);
-  const [avatarModeEnabled, setAvatarModeEnabled] = useState(false);
   const [showMeAsAvatar, setShowMeAsAvatar] = useState(false);
   const [showOtherAsAvatar, setShowOtherAsAvatar] = useState(false);
   const [testElapsedTime, setTestElapsedTime] = useState(0);
@@ -165,9 +164,7 @@ export default function App() {
 
   const handleAvatarDialogConfirm = async (enableAvatarMode: boolean) => {
     setShowAvatarDialog(false);
-    setAvatarModeEnabled(enableAvatarMode);
-    
-    // If avatar mode is enabled, turn on both toggles by default
+
     if (enableAvatarMode) {
       setShowMeAsAvatar(true);
       setShowOtherAsAvatar(true);
@@ -201,7 +198,6 @@ export default function App() {
     setAppState("welcome");
     resetConnectionState();
     setTestElapsedTime(0);
-    setAvatarModeEnabled(false);
     setShowMeAsAvatar(false);
     setShowOtherAsAvatar(false);
   };
@@ -247,22 +243,12 @@ export default function App() {
         <ConnectedScreen
           key="connected"
           onDisconnect={handleDisconnect}
-          sendingTo={sendingTo || "연결 중..."}
-          receivingFrom={receivingFrom || "연결 중..."}
           localStream={localStream}
           remoteStream={remoteStream}
-          showMeAsAvatar={avatarModeEnabled && showMeAsAvatar}
-          showOtherAsAvatar={avatarModeEnabled && showOtherAsAvatar}
-          onToggleMyAvatar={
-            avatarModeEnabled
-              ? () => setShowMeAsAvatar(!showMeAsAvatar)
-              : undefined
-          }
-          onToggleOtherAvatar={
-            avatarModeEnabled
-              ? () => setShowOtherAsAvatar(!showOtherAsAvatar)
-              : undefined
-          }
+          showMeAsAvatar={showMeAsAvatar}
+          showOtherAsAvatar={showOtherAsAvatar}
+          onToggleMyAvatar={() => setShowMeAsAvatar(!showMeAsAvatar)}
+          onToggleOtherAvatar={() => setShowOtherAsAvatar(!showOtherAsAvatar)}
         />
       )}
 
