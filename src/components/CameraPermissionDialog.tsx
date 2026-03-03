@@ -49,22 +49,20 @@ export function CameraPermissionDialog({ isOpen, onRetry, onCancel }: CameraPerm
               {/* Content */}
               <div className="text-center space-y-4">
                 <h3 className="pixel-font text-white text-sm leading-relaxed">
-                  CAMERA<br/>PERMISSION<br/>REQUIRED
+                  {t.cameraPermissionTitle}
                 </h3>
-                
+
                 <div className="space-y-2 pixel-font text-white/70 text-[10px] leading-relaxed">
-                  <p>
-                    TO START VIDEO TEST<br/>
-                    CAMERA & MIC ACCESS<br/>
-                    IS REQUIRED
-                  </p>
+                  <p>{t.cameraPermissionMessage}</p>
                   <div className="flex items-start gap-2 bg-yellow-600/20 border-4 border-yellow-500/30 pixel-border p-3 text-left">
                     <AlertCircle className="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" />
                     <p className="text-yellow-300/90">
-                      PLEASE ALLOW<br/>
-                      WHEN BROWSER<br/>
-                      ASKS FOR<br/>
-                      PERMISSION
+                      {t.cameraPermissionWarning.split('\n').map((line, i) => (
+                        <span key={i}>
+                          {line}
+                          {i < t.cameraPermissionWarning.split('\n').length - 1 && <br />}
+                        </span>
+                      ))}
                     </p>
                   </div>
                 </div>

@@ -40,6 +40,12 @@ const translations = {
     useAvatarMode: "아바타 모드 사용",
     startCall: "통화 시작",
     
+    // ConnectedScreen labels
+    me: "나",
+    someone: "상대방",
+    cannotSeeVideo: "상대방은 내\n영상을 볼 수 없어요.\n\n내 영상은\n다른 사람에게\n전송됩니다.",
+    cameraPermissionWarning: "브라우저가\n권한을 요청하면\n허용해주세요",
+
     // Avatar controls
     showMeAsAvatar: "내 모습을 아바타로 표시",
     showOtherAsAvatar: "상대방을 아바타로 보기",
@@ -115,6 +121,12 @@ const translations = {
     useAvatarMode: "Use Avatar Mode",
     startCall: "START CALL",
     
+    // ConnectedScreen labels
+    me: "Me",
+    someone: "Someone",
+    cannotSeeVideo: "I CANNOT SEE\nYOUR VIDEO.\n\nYOUR VIDEO IS\nSENDING TO\nANOTHER PERSON.",
+    cameraPermissionWarning: "PLEASE ALLOW\nWHEN BROWSER\nASKS FOR\nPERMISSION",
+
     // Avatar controls
     showMeAsAvatar: "Show me as avatar",
     showOtherAsAvatar: "Show other as avatar",

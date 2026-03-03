@@ -66,7 +66,7 @@ export function ConnectedScreen({
             <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-10">
               <div className="bg-black border-2 md:border-4 border-white rounded-md pixel-border px-3 md:px-4 py-1 md:py-2">
                 <span className="pixel-font text-white text-[10px] md:text-xs">
-                  Me
+                  {t.me}
                 </span>
               </div>
             </div>
@@ -104,7 +104,7 @@ export function ConnectedScreen({
             <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-10">
               <div className="bg-black border-2 md:border-4 border-white rounded-md pixel-border px-3 md:px-4 py-1 md:py-2">
                 <span className="pixel-font text-white text-[10px] md:text-xs">
-                  Someone
+                  {t.someone}
                 </span>
               </div>
             </div>
@@ -145,16 +145,12 @@ export function ConnectedScreen({
                   </button>
 
                   <p className="pixel-font text-black text-[9px] md:text-[11px] leading-relaxed pr-6">
-                    I CANNOT SEE
-                    <br />
-                    YOUR VIDEO.
-                    <br />
-                    <br />
-                    YOUR VIDEO IS
-                    <br />
-                    SENDING TO
-                    <br />
-                    ANOTHER PERSON.
+                    {t.cannotSeeVideo.split('\n').map((line, i) => (
+                      <span key={i}>
+                        {line}
+                        {i < t.cannotSeeVideo.split('\n').length - 1 && <br />}
+                      </span>
+                    ))}
                   </p>
                 </div>
               </div>
