@@ -51,7 +51,11 @@ export function useAvatarRenderer({ stream, enabled }: AvatarRendererOptions) {
     })();
 
     return () => {
+      alive = false;
       faceRef.current?.close();
+      faceRef.current = null;
+      faceLandmarksRef.current = null;
+      smoothed.current.ready = false;
     };
   }, [enabled]);
 
@@ -80,8 +84,10 @@ export function useAvatarRenderer({ stream, enabled }: AvatarRendererOptions) {
       const W = video.videoWidth;
       const H = video.videoHeight;
 
-      canvas.width = W;
-      canvas.height = H;
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W;
+        canvas.height = H;
+      }
 
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(video, 0, 0, W, H);
