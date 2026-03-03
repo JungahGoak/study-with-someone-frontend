@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import {
   FaceLandmarker,
-  PoseLandmarker,
-  HandLandmarker,
   FilesetResolver,
 } from "@mediapipe/tasks-vision";
 
@@ -11,26 +9,28 @@ interface AvatarRendererOptions {
   enabled: boolean;
 }
 
-const DETECT_INTERVAL = 50; // ms (성능 최적화)
+const DETECT_INTERVAL = 50;
 
 export function useAvatarRenderer({ stream, enabled }: AvatarRendererOptions) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const faceRef = useRef<FaceLandmarker | null>(null);
-  const poseRef = useRef<PoseLandmarker | null>(null);
-  const handRef = useRef<HandLandmarker | null>(null);
   const animRef = useRef<number | null>(null);
 
   const lastDetectRef = useRef(0);
-
   const faceLandmarksRef = useRef<any>(null);
-  const poseLandmarksRef = useRef<any>(null);
-  const handLandmarksRef = useRef<any[]>([]);
+
+  const glassesImg = useRef<HTMLImageElement | null>(null);
+  const smoothed = useRef({ x: 0, y: 0, angle: 0, w: 0, h: 0, ready: false });
 
   // ─────────────────────────────
   // 모델 초기화
   // ─────────────────────────────
   useEffect(() => {
     if (!enabled) return;
+
+    glassesImg.current = new Image();
+    glassesImg.current.src = "/sunglasses.png"; // public 폴더에 위치
+
     let alive = true;
 
     (async () => {
@@ -48,32 +48,10 @@ export function useAvatarRenderer({ stream, enabled }: AvatarRendererOptions) {
         runningMode: "VIDEO",
         numFaces: 1,
       });
-
-      poseRef.current = await PoseLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
-          delegate: "GPU",
-        },
-        runningMode: "VIDEO",
-        numPoses: 1,
-      });
-
-      handRef.current = await HandLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-          delegate: "GPU",
-        },
-        runningMode: "VIDEO",
-        numHands: 2,
-      });
     })();
 
     return () => {
       faceRef.current?.close();
-      poseRef.current?.close();
-      handRef.current?.close();
     };
   }, [enabled]);
 
@@ -99,40 +77,80 @@ export function useAvatarRenderer({ stream, enabled }: AvatarRendererOptions) {
         return;
       }
 
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      const W = video.videoWidth;
+      const H = video.videoHeight;
 
-      const W = canvas.width;
-      const H = canvas.height;
-      const now = performance.now();
+      canvas.width = W;
+      canvas.height = H;
 
+      ctx.clearRect(0, 0, W, H);
       ctx.drawImage(video, 0, 0, W, H);
 
-      // ───── 감지는 interval 기반 ─────
+      const now = performance.now();
+
       if (now - lastDetectRef.current > DETECT_INTERVAL) {
         lastDetectRef.current = now;
 
         faceLandmarksRef.current =
           faceRef.current?.detectForVideo(video, now).faceLandmarks?.[0] || null;
-
-        poseLandmarksRef.current =
-          poseRef.current?.detectForVideo(video, now).landmarks?.[0] || null;
-
-        handLandmarksRef.current =
-          handRef.current?.detectForVideo(video, now).landmarks || [];
       }
 
-      // ───── 그리기 ─────
-      if (poseLandmarksRef.current)
-        drawPose(ctx, W, H, poseLandmarksRef.current);
+      // ───────── 선글라스 렌더 ─────────
+      if (faceLandmarksRef.current && glassesImg.current?.complete) {
+        const lms = faceLandmarksRef.current;
 
-      if (handLandmarksRef.current.length)
-        handLandmarksRef.current.forEach((hand) =>
-          drawHand(ctx, W, H, hand)
-        );
+        // 눈 바깥 + 안쪽 코너로 더 정확한 중심 계산
+        const leftOuter  = lms[33];   // 왼쪽 눈 바깥
+        const leftInner  = lms[133];  // 왼쪽 눈 안쪽
+        const rightInner = lms[362];  // 오른쪽 눈 안쪽
+        const rightOuter = lms[263];  // 오른쪽 눈 바깥
 
-      if (faceLandmarksRef.current)
-        drawFaceMesh(ctx, W, H, faceLandmarksRef.current);
+        const x1 = leftOuter.x * W;
+        const y1 = leftOuter.y * H;
+        const x2 = rightOuter.x * W;
+        const y2 = rightOuter.y * H;
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const distance = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx);
+
+        // 눈 4점 평균 → 더 안정적인 중심
+        const rawCX = (leftOuter.x + leftInner.x + rightInner.x + rightOuter.x) / 4 * W;
+        const rawCY = (leftOuter.y + leftInner.y + rightInner.y + rightOuter.y) / 4 * H;
+
+        // 눈 간격의 10% 아래로 내려서 코 브릿지에 맞춤
+        const offsetY = distance * 0.1 * Math.cos(angle);
+        const targetX = rawCX;
+        const targetY = rawCY + offsetY;
+
+        const targetW = distance * 2.2;
+        const targetH = targetW * 0.45;
+
+        // EMA 스무딩 (ALPHA가 낮을수록 부드럽지만 느림)
+        const ALPHA = 0.35;
+        const s = smoothed.current;
+        if (!s.ready) {
+          s.x = targetX; s.y = targetY; s.angle = angle;
+          s.w = targetW; s.h = targetH; s.ready = true;
+        } else {
+          s.x     += ALPHA * (targetX - s.x);
+          s.y     += ALPHA * (targetY - s.y);
+          s.w     += ALPHA * (targetW - s.w);
+          s.h     += ALPHA * (targetH - s.h);
+          // 각도 스무딩: 180도 경계 처리
+          let da = angle - s.angle;
+          if (da > Math.PI)  da -= 2 * Math.PI;
+          if (da < -Math.PI) da += 2 * Math.PI;
+          s.angle += ALPHA * da;
+        }
+
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.angle);
+        ctx.drawImage(glassesImg.current, -s.w / 2, -s.h / 2, s.w, s.h);
+        ctx.restore();
+      }
 
       animRef.current = requestAnimationFrame(render);
     };
@@ -147,73 +165,4 @@ export function useAvatarRenderer({ stream, enabled }: AvatarRendererOptions) {
   }, [enabled, stream]);
 
   return canvasRef;
-}
-
-// ─────────────────────────────
-// POSE 스켈레톤
-// ─────────────────────────────
-const POSE_CONNECTIONS = [
-  [11, 13], [13, 15],
-  [12, 14], [14, 16],
-  [11, 12],
-  [23, 24],
-  [11, 23], [12, 24],
-  [23, 25], [25, 27],
-  [24, 26], [26, 28],
-];
-
-function drawPose(ctx: CanvasRenderingContext2D, W: number, H: number, lms: any[]) {
-  ctx.strokeStyle = "cyan";
-  ctx.lineWidth = 3;
-
-  POSE_CONNECTIONS.forEach(([a, b]) => {
-    const p1 = lms[a];
-    const p2 = lms[b];
-    if (!p1 || !p2) return;
-
-    ctx.beginPath();
-    ctx.moveTo(p1.x * W, p1.y * H);
-    ctx.lineTo(p2.x * W, p2.y * H);
-    ctx.stroke();
-  });
-}
-
-// ─────────────────────────────
-// HAND 스켈레톤
-// ─────────────────────────────
-const HAND_CONNECTIONS = [
-  [0,1],[1,2],[2,3],[3,4],
-  [0,5],[5,6],[6,7],[7,8],
-  [5,9],[9,10],[10,11],[11,12],
-  [9,13],[13,14],[14,15],[15,16],
-  [13,17],[17,18],[18,19],[19,20],
-];
-
-function drawHand(ctx: CanvasRenderingContext2D, W: number, H: number, lms: any[]) {
-  ctx.strokeStyle = "yellow";
-  ctx.lineWidth = 2;
-
-  HAND_CONNECTIONS.forEach(([a, b]) => {
-    const p1 = lms[a];
-    const p2 = lms[b];
-    if (!p1 || !p2) return;
-
-    ctx.beginPath();
-    ctx.moveTo(p1.x * W, p1.y * H);
-    ctx.lineTo(p2.x * W, p2.y * H);
-    ctx.stroke();
-  });
-}
-
-// ─────────────────────────────
-// FACE 메쉬 (점 + 간단 연결)
-// ─────────────────────────────
-function drawFaceMesh(ctx: CanvasRenderingContext2D, W: number, H: number, lms: any[]) {
-  ctx.fillStyle = "lime";
-
-  lms.forEach((lm) => {
-    ctx.beginPath();
-    ctx.arc(lm.x * W, lm.y * H, 1.5, 0, Math.PI * 2);
-    ctx.fill();
-  });
 }
