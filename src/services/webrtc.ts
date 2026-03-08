@@ -35,6 +35,9 @@ export class WebRTCService {
   private pendingIce = new Map<string, RTCIceCandidateInit[]>();
   private pendingOffers = new Map<string, SignalMessage>();
 
+  private readonly MAX_PENDING_ICE_PER_PEER = 50;
+  private readonly MAX_PENDING_PEERS = 10;
+
   private readonly config: RTCConfiguration = {
     iceServers: [
       { urls: "stun:stun.l.google.com:19302" },
@@ -48,6 +51,11 @@ export class WebRTCService {
 
   // Connect to signaling server
   async connect(serverUrl: string): Promise<void> {
+    if (this.ws && this.ws.readyState !== WebSocket.CLOSED) {
+      this.ws.close();
+      this.ws = null;
+    }
+
     return new Promise((resolve, reject) => {
       try {
         this.ws = new WebSocket(serverUrl);
@@ -272,7 +280,9 @@ export class WebRTCService {
     }
 
     if (!payload || !payload.sdp) {
-      this.pendingOffers.set(fromId, msg);
+      if (this.pendingOffers.size < this.MAX_PENDING_PEERS) {
+        this.pendingOffers.set(fromId, msg);
+      }
       return;
     }
 
@@ -288,7 +298,7 @@ export class WebRTCService {
     try {
       await this.subscribePC.setRemoteDescription(
         new RTCSessionDescription({
-          type: payload.type || 'offer',
+          type: 'offer',
           sdp: payload.sdp
         })
       );
@@ -330,7 +340,7 @@ export class WebRTCService {
     try {
       await this.publishPC.setRemoteDescription(
         new RTCSessionDescription({
-          type: payload.type || 'answer',
+          type: 'answer',
           sdp: payload.sdp
         })
       );
@@ -353,7 +363,7 @@ export class WebRTCService {
       return;
     }
 
-    const candidateObj = payload?.candidate || payload;
+    const candidateObj = payload?.candidate;
     if (!candidateObj) return;
 
     let pc: RTCPeerConnection | null = null;
@@ -379,9 +389,13 @@ export class WebRTCService {
   // Buffer ICE candidate
   private bufferIce(peerId: string, candidate: RTCIceCandidateInit): void {
     if (!this.pendingIce.has(peerId)) {
+      if (this.pendingIce.size >= this.MAX_PENDING_PEERS) return;
       this.pendingIce.set(peerId, []);
     }
-    this.pendingIce.get(peerId)!.push(candidate);
+    const buf = this.pendingIce.get(peerId)!;
+    if (buf.length < this.MAX_PENDING_ICE_PER_PEER) {
+      buf.push(candidate);
+    }
   }
 
   // Flush buffered ICE candidates
@@ -426,7 +440,7 @@ export class WebRTCService {
   }
 
   // Send message to server
-  private sendMessage(msg: any): void {
+  private sendMessage(msg: SignalMessage): void {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
 
     try {

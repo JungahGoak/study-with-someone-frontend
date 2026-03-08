@@ -32,6 +32,7 @@ export default function App() {
 
   const webrtcRef = useRef<WebRTCService | null>(null);
   const matchingTimeoutRef = useRef<number | null>(null);
+  const fallbackStreamRef = useRef<MediaStream | null>(null);
 
   // Initialize WebRTC service
   useEffect(() => {
@@ -86,6 +87,7 @@ export default function App() {
             video: true,
             audio: false,
           });
+          fallbackStreamRef.current = stream;
           setLocalStream(stream);
         } catch (camError) {
           if (isPermissionError(camError)) {
@@ -109,6 +111,10 @@ export default function App() {
   };
 
   const resetConnectionState = () => {
+    if (fallbackStreamRef.current) {
+      fallbackStreamRef.current.getTracks().forEach(track => track.stop());
+      fallbackStreamRef.current = null;
+    }
     setSendingTo("");
     setReceivingFrom("");
     setLocalStream(null);
