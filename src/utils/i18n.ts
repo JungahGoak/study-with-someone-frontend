@@ -10,32 +10,32 @@ const translations = {
     welcomeSubtitle: "누군가와 함께 공부하세요",
 
     // MatchingScreen
-    findingSomeone: "매칭 중...",
+    findingSomeone: "함께할 사람을 찾고 있어요...",
 
     // ConnectedScreen
-    sendingTo: "전송 중",
-    receivingFrom: "수신 중",
-    end: "종료",
+    sendingTo: "내 화면 공유 중",
+    receivingFrom: "상대방 화면",
+    end: "공부 마치기",
     cannotSeeVideo:
-      "안녕!\n나는 너를 볼 수 없어.\n너의 영상은 나말고\n다른 사람에게 전송되고 있어.",
+      "안녕!\n나는 너를 볼 수 없어.\n너는 다른 사람한테 보여.",
 
     // VideoFrame
-    waitingForSomeone: "연결 대기 중",
-    shareLink: "친구에게 링크를\n공유해보세요!",
+    waitingForSomeone: "함께할 사람을\n기다리는 중",
+    shareLink: "친구를 초대해보세요!",
 
     // ResultScreen
-    goodJob: "수고하셨습니다!",
+    goodJob: "오늘도 잘 하셨어요!",
     youStudiedFor: "공부 시간",
-    goHome: "홈으로",
+    goHome: "처음으로",
     retry: "다시 시작",
 
     // CameraPermissionDialog
-    cameraPermissionTitle: "카메라 권한이 필요합니다",
+    cameraPermissionTitle: "카메라 접근을 허용해주세요",
     cameraPermissionMessage:
-      "영상 스트리밍을 위해 카메라 접근 권한을 허용해주세요.",
+      "함께 공부하려면 카메라가 필요해요.",
     cameraPermissionHint:
-      "브라우저에서 권한을 요청하면 허용해주세요.",
-    allowCamera: "허용",
+      "브라우저에서 권한을 요청하면 허용을 눌러주세요.",
+    allowCamera: "허용하기",
     cancel: "취소",
 
     // Share
@@ -44,7 +44,7 @@ const translations = {
 
     // Error
     connectionError:
-      "서버에 연결하지 못했습니다. 혼자 공부 모드로 진행합니다.",
+      "서버에 연결할 수 없어요. 혼자 공부 모드로 진행합니다.",
 
     // HelpDialog
     helpTitle: "HELP",
@@ -53,32 +53,32 @@ const translations = {
     // Help sections
     serviceIntroTitle: "서비스 소개",
     serviceIntroContent:
-      "STUDY WITH SOMEONE은 다른 학습자와\n연결되어 함께 공부할 수 있는 플랫폼입니다.",
+      "STUDY WITH SOMEONE은 낯선 학습자와\n화면을 공유하며 함께 공부하는 서비스예요.",
 
     howItWorksTitle: "작동 방식",
-    notBidirectional: "❌ 1:1 양방향 연결이 아닙니다.",
+    notBidirectional: "❌ 나와 상대방이 서로를 볼 수 없어요.",
     circularConnection:
-      "✅ 랜덤한 학습자가 보이고,\n또 다른 랜덤한 학습자에게 내 영상이 보입니다.",
+      "✅ 나는 누군가의 화면을 보고,\n또 다른 누군가는 나의 화면을 봐요.",
 
     faqTitle: "FAQ",
 
-    videoAudioIssueTitle: "영상/오디오 문제",
-    videoAudioIssue1: "카메라/마이크 권한을 확인하세요",
-    videoAudioIssue2: "다른 앱이 카메라를 사용 중인지 확인하세요",
+    videoAudioIssueTitle: "영상이 안 보여요",
+    videoAudioIssue1: "카메라 권한이 허용되어 있는지 확인해주세요",
+    videoAudioIssue2: "다른 앱이 카메라를 사용 중일 수 있어요",
     videoAudioIssue3:
-      "주소창의 자물쇠 아이콘을 클릭해 권한을 확인하세요",
+      "주소창의 자물쇠 아이콘을 눌러 권한을 다시 확인해보세요",
 
-    connectionIssueTitle: "연결 문제",
-    connectionIssue1: "인터넷 연결 안정성을 확인하세요",
+    connectionIssueTitle: "연결이 안 돼요",
+    connectionIssue1: "인터넷 연결이 안정적인지 확인해주세요",
     connectionIssue2:
-      "방화벽이나 VPN이 단방향 스트리밍을 차단할 수 있습니다",
+      "방화벽이나 VPN이 연결을 막고 있을 수 있어요",
     connectionIssue3: "페이지를 새로고침하고 다시 시도해보세요",
 
-    usageTitle: "사용 안내",
-    usage1: "최소 3명 이상이 필요합니다 (순환 구조 형성)",
+    usageTitle: "이용 안내",
+    usage1: "원활한 연결을 위해 최소 3명이 필요해요",
     usage2:
-      "방을 나가거나 새로 참여하면, 순환 연결이 자동으로 재조정됩니다",
-    usage3: "링크를 친구에게 공유하여 함께하세요!",
+      "누군가 나가거나 새로 들어오면, 연결이 자동으로 다시 맞춰져요",
+    usage3: "친구에게 링크를 공유해서 함께해보세요!",
   },
 
   en: {
@@ -88,33 +88,32 @@ const translations = {
     welcomeSubtitle: "Study with someone",
 
     // MatchingScreen
-    findingSomeone: "FINDING SOMEONE...",
+    findingSomeone: "LOOKING FOR A STUDY BUDDY...",
 
     // ConnectedScreen
-    sendingTo: "SENDING TO",
-    receivingFrom: "RECEIVING FROM",
-    end: "END",
+    sendingTo: "SHARING MY SCREEN",
+    receivingFrom: "THEIR SCREEN",
+    end: "FINISH",
     cannotSeeVideo:
-      "HI! I CAN'T SEE YOUR VIDEO.\n\nYOUR VIDEO IS BEING SENT\nTO ANOTHER PERSON.",
+      "HI! I CAN'T SEE\nYOUR SCREEN.\n\nMY SCREEN IS BEING\nSHARED WITH\nSOMEONE ELSE.",
 
     // VideoFrame
-    waitingForSomeone: "WAITING FOR\nSOMEONE",
-    shareLink:
-      "SHARE THE LINK\nAND INVITE\nYOUR FRIEND!",
+    waitingForSomeone: "LOOKING FOR\nSOMEONE",
+    shareLink: "INVITE A FRIEND\nTO JOIN!",
 
     // ResultScreen
-    goodJob: "GOOD JOB!",
-    youStudiedFor: "YOU STUDIED FOR",
-    goHome: "GO HOME",
+    goodJob: "GREAT WORK TODAY!",
+    youStudiedFor: "TODAY'S FOCUS TIME",
+    goHome: "HOME",
     retry: "RETRY",
 
     // CameraPermissionDialog
-    cameraPermissionTitle: "Camera Permission Required",
+    cameraPermissionTitle: "Allow Camera Access",
     cameraPermissionMessage:
-      "Please allow camera access for video streaming.",
+      "We need your camera to study together.",
     cameraPermissionHint:
-      "Please allow it when your browser asks for permission.",
-    allowCamera: "Allow Camera",
+      "Tap 'Allow' when your browser asks for permission.",
+    allowCamera: "Allow",
     cancel: "Cancel",
 
     // Share
@@ -123,42 +122,41 @@ const translations = {
 
     // Error
     connectionError:
-      "Failed to connect to the server. Entering solo study mode.",
+      "Couldn't connect to server. Starting in camera-only mode.",
 
     // HelpDialog
     helpTitle: "HELP",
     close: "CLOSE",
 
     // Help sections
-    serviceIntroTitle: "SERVICE INFO",
+    serviceIntroTitle: "ABOUT",
     serviceIntroContent:
-      "STUDY WITH SOMEONE is a platform\nthat connects you with other learners\nto study together.",
+      "STUDY WITH SOMEONE lets you study\nalongside strangers — no talking,\njust focused together.",
 
     howItWorksTitle: "HOW IT WORKS",
-    notBidirectional: "❌ NOT a 1:1 bidirectional connection.",
+    notBidirectional: "❌ You and your viewer can't see each other.",
     circularConnection:
-      "✅ You see a random learner,\nand another random learner sees your video.",
+      "✅ You watch someone study,\nand someone else watches you.",
 
     faqTitle: "FAQ",
 
-    videoAudioIssueTitle: "VIDEO / AUDIO ISSUES",
-    videoAudioIssue1: "Check camera/microphone permissions",
-    videoAudioIssue2: "Check if another app is using the camera",
+    videoAudioIssueTitle: "Video not showing?",
+    videoAudioIssue1: "Make sure camera permission is allowed",
+    videoAudioIssue2: "Another app might be using your camera",
     videoAudioIssue3:
-      "Click the padlock icon in the address bar\nto check permissions",
+      "Click the padlock in the address bar\nto review permissions",
 
-    connectionIssueTitle: "CONNECTION ISSUES",
-    connectionIssue1: "Check internet connection stability",
+    connectionIssueTitle: "Can't connect?",
+    connectionIssue1: "Check your internet connection",
     connectionIssue2:
-      "Firewall or VPN may block one-way streaming",
+      "A firewall or VPN may be blocking the stream",
     connectionIssue3: "Refresh the page and try again",
 
-    usageTitle: "USAGE",
-    usage1:
-      "At least 3 people are required\n(to form a circular connection)",
+    usageTitle: "TIPS",
+    usage1: "At least 3 people are needed for it to work",
     usage2:
-      "Circular connection automatically adjusts\nwhen someone leaves or joins",
-    usage3: "Share the link with your friends!",
+      "Connections auto-adjust\nwhen someone leaves or joins",
+    usage3: "Share the link to invite your friends!",
   },
 };
 
