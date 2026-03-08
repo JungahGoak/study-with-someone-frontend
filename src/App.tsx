@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Toaster, toast } from "sonner";
 import { PixelBackground } from "./components/PixelBackground";
 import { FaviconManager } from "./components/FaviconManager";
 import { WelcomeScreen } from "./components/WelcomeScreen";
@@ -11,6 +12,7 @@ import {
   WebRTCService,
   ConnectionState,
 } from "./services/webrtc";
+import { useTranslation } from "./utils/i18n";
 
 type AppState = "welcome" | "matching" | "connected" | "result";
 
@@ -19,6 +21,7 @@ const WS_URL = `wss://${SERVER_IP}/signal`;
 const MATCHING_ANIMATION_DURATION = 2000;
 
 export default function App() {
+  const t = useTranslation();
   const [appState, setAppState] = useState<AppState>("welcome");
   const [sendingTo, setSendingTo] = useState("");
   const [receivingFrom, setReceivingFrom] = useState("");
@@ -82,6 +85,7 @@ export default function App() {
         setAppState("welcome");
       } else {
         // Fallback mode: request camera directly since WebSocket didn't trigger it
+        toast.error(t.connectionError, { duration: 4000 });
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
             video: true,
@@ -155,6 +159,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-black overflow-hidden md:overflow-auto">
+      <Toaster position="top-center" theme="dark" />
       <FaviconManager />
 
       {/* Background - zoom on matching and connected */}
