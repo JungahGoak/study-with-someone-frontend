@@ -1,6 +1,7 @@
 import { Home, RefreshCw } from "lucide-react";
 import { Button } from "./ui/button";
 import { useTranslation } from "../utils/i18n";
+import logoImage from "../assets/text_logo.webp";
 
 interface ResultScreenProps {
   elapsedTime: number;

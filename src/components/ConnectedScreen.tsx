@@ -125,7 +125,7 @@ export function ConnectedScreen({
                     ×
                   </button>
 
-                  <p className="pixel-font text-black text-[9px] md:text-[11px] leading-relaxed pr-6">
+                  <p className="pixel-font text-black text-[11px] md:text-[13px] leading-relaxed pr-6">
                     {t.cannotSeeVideo.split('\n').map((line, i) => (
                       <span key={i}>
                         {line}
