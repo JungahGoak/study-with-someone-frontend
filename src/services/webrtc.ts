@@ -24,17 +24,17 @@ export class WebRTCService {
   private ws: WebSocket | null = null;
   private publishPC: RTCPeerConnection | null = null;
   private subscribePC: RTCPeerConnection | null = null;
-  
+
   private myId: string | null = null;
   private publisherId: string | null = null;  // who I'm subscribing from
   private subscriberId: string | null = null; // who I'm publishing to
-  
+
   private localStream: MediaStream | null = null;
   private callbacks: WebRTCCallbacks;
-  
+
   private pendingIce = new Map<string, RTCIceCandidateInit[]>();
   private pendingOffers = new Map<string, SignalMessage>();
-  
+
   private readonly config: RTCConfiguration = {
     iceServers: [
       { urls: "stun:stun.l.google.com:19302" },
@@ -51,27 +51,22 @@ export class WebRTCService {
     return new Promise((resolve, reject) => {
       try {
         this.ws = new WebSocket(serverUrl);
-        
-        // Set a connection timeout
+
         const connectionTimeout = setTimeout(() => {
           if (this.ws?.readyState !== WebSocket.OPEN) {
-            console.log('⏰ WebSocket connection timeout');
             this.ws?.close();
             reject(new Error('Connection timeout'));
           }
-        }, 5000); // 5 second timeout
+        }, 5000);
 
         this.ws.onopen = async () => {
           clearTimeout(connectionTimeout);
-          console.log('🟢 WebSocket connected');
           this.callbacks.onConnectionStateChange('connecting');
-          
-          // Get local media ready
+
           try {
             await this.ensureLocalStream();
             resolve();
           } catch (error) {
-            console.error('Failed to get local media:', error);
             reject(error);
           }
         };
@@ -82,14 +77,12 @@ export class WebRTCService {
 
         this.ws.onclose = () => {
           clearTimeout(connectionTimeout);
-          console.log('🔴 WebSocket closed');
           this.callbacks.onConnectionStateChange('disconnected');
           this.cleanup();
         };
 
-        this.ws.onerror = (error) => {
+        this.ws.onerror = () => {
           clearTimeout(connectionTimeout);
-          console.log('🔴 WebSocket connection failed - using mock mode');
           reject(new Error('WebSocket connection failed'));
         };
       } catch (error) {
@@ -101,18 +94,16 @@ export class WebRTCService {
   // Ensure local stream is available
   private async ensureLocalStream(): Promise<MediaStream> {
     if (this.localStream) return this.localStream;
-    
+
     try {
       this.localStream = await navigator.mediaDevices.getUserMedia({
         video: true,
         audio: false
       });
-      
+
       this.callbacks.onLocalStream(this.localStream);
-      console.log('✅ Local media stream acquired');
       return this.localStream;
     } catch (error) {
-      console.error('getUserMedia error:', error);
       throw error;
     }
   }
@@ -122,14 +113,10 @@ export class WebRTCService {
     let msg: SignalMessage;
     try {
       msg = JSON.parse(data);
-    } catch (error) {
-      console.error('Invalid message:', data);
+    } catch {
       return;
     }
 
-    console.log('📨 Received:', msg.type, msg);
-
-    // Update myId from server
     if (msg.myId) {
       this.myId = msg.myId;
       this.callbacks.onMyIdReceived(msg.myId);
@@ -137,7 +124,6 @@ export class WebRTCService {
 
     switch (msg.type) {
       case 'PUBLISH':
-        // Server tells me to publish to targetId
         if (msg.targetId) {
           this.subscriberId = msg.targetId;
           this.callbacks.onRoleAssigned('publisher', msg.targetId);
@@ -146,7 +132,6 @@ export class WebRTCService {
         break;
 
       case 'SUBSCRIBE':
-        // Server tells me to subscribe from targetId
         if (msg.targetId) {
           this.publisherId = msg.targetId;
           this.callbacks.onRoleAssigned('subscriber', msg.targetId);
@@ -169,30 +154,19 @@ export class WebRTCService {
       case 'LEAVE':
         this.handleLeave(msg);
         break;
-
-      case 'ERROR':
-        console.error('Server error:', msg.data);
-        break;
-
-      default:
-        console.warn('Unknown message type:', msg.type);
     }
   }
 
   // Start publishing (create offer)
   private async startPublishing(targetId: string): Promise<void> {
-    console.log('📤 Starting to publish to:', targetId);
-    
     await this.ensureLocalStream();
 
-    // Close existing publish PC if target changed
     if (this.publishPC) {
       this.publishPC.close();
     }
 
     this.publishPC = this.createPublishPC(targetId);
 
-    // Add local tracks
     if (this.localStream) {
       this.localStream.getTracks().forEach(track => {
         this.publishPC!.addTrack(track, this.localStream!);
@@ -208,8 +182,6 @@ export class WebRTCService {
         targetId,
         data: JSON.stringify({ sdp: offer.sdp, type: offer.type })
       });
-
-      console.log('✅ Offer sent to:', targetId);
     } catch (error) {
       console.error('Failed to create offer:', error);
     }
@@ -217,21 +189,16 @@ export class WebRTCService {
 
   // Start subscribing (wait for offer)
   private async startSubscribing(targetId: string): Promise<void> {
-    console.log('📥 Starting to subscribe from:', targetId);
-
-    // Close existing subscribe PC if target changed
     if (this.subscribePC) {
       this.subscribePC.close();
     }
 
     this.subscribePC = this.createSubscribePC(targetId);
 
-    // Check for buffered offer
     if (this.pendingOffers.has(targetId)) {
       const buffered = this.pendingOffers.get(targetId);
       this.pendingOffers.delete(targetId);
       if (buffered) {
-        console.log('📦 Applying buffered offer from:', targetId);
         await this.handleOffer(buffered);
       }
     }
@@ -252,7 +219,6 @@ export class WebRTCService {
     };
 
     pc.onconnectionstatechange = () => {
-      console.log('📡 Publish PC state:', pc.connectionState);
       if (pc.connectionState === 'connected') {
         this.callbacks.onConnectionStateChange('connected');
       }
@@ -266,7 +232,6 @@ export class WebRTCService {
     const pc = new RTCPeerConnection(this.config);
 
     pc.ontrack = (event) => {
-      console.log('📺 Remote track received');
       if (event.streams && event.streams[0]) {
         this.callbacks.onRemoteStream(event.streams[0]);
       } else {
@@ -286,7 +251,6 @@ export class WebRTCService {
     };
 
     pc.onconnectionstatechange = () => {
-      console.log('📡 Subscribe PC state:', pc.connectionState);
       if (pc.connectionState === 'connected') {
         this.callbacks.onConnectionStateChange('connected');
       }
@@ -303,19 +267,16 @@ export class WebRTCService {
     let payload: { sdp?: string; type?: string } | null;
     try {
       payload = msg.data ? JSON.parse(msg.data) : null;
-    } catch (error) {
-      console.error('Failed to parse offer data');
+    } catch {
       return;
     }
 
     if (!payload || !payload.sdp) {
-      console.warn('Invalid offer, buffering');
       this.pendingOffers.set(fromId, msg);
       return;
     }
 
     if (!this.subscribePC) {
-      console.log('Subscribe PC not ready, creating...');
       await this.startSubscribing(fromId);
     }
 
@@ -332,12 +293,8 @@ export class WebRTCService {
         })
       );
 
-      console.log('✅ Remote description (offer) set');
-
-      // Add buffered ICE candidates
       await this.flushBufferedIce(fromId);
 
-      // Create and send answer
       const answer = await this.subscribePC.createAnswer();
       await this.subscribePC.setLocalDescription(answer);
 
@@ -346,8 +303,6 @@ export class WebRTCService {
         targetId: fromId,
         data: JSON.stringify({ sdp: answer.sdp, type: answer.type })
       });
-
-      console.log('✅ Answer sent to:', fromId);
     } catch (error) {
       console.error('Failed to handle offer:', error);
     }
@@ -361,15 +316,11 @@ export class WebRTCService {
     let payload: { sdp?: string; type?: string } | null;
     try {
       payload = msg.data ? JSON.parse(msg.data) : null;
-    } catch (error) {
-      console.error('Failed to parse answer data');
+    } catch {
       return;
     }
 
-    if (!payload || !payload.sdp) {
-      console.warn('Invalid answer');
-      return;
-    }
+    if (!payload || !payload.sdp) return;
 
     if (!this.publishPC) {
       console.error('No publish PC to apply answer');
@@ -384,9 +335,6 @@ export class WebRTCService {
         })
       );
 
-      console.log('✅ Remote description (answer) set');
-
-      // Add buffered ICE candidates
       await this.flushBufferedIce(fromId);
     } catch (error) {
       console.error('Failed to handle answer:', error);
@@ -401,18 +349,13 @@ export class WebRTCService {
     let payload: { candidate?: RTCIceCandidateInit } | null;
     try {
       payload = msg.data ? JSON.parse(msg.data) : null;
-    } catch (error) {
-      console.error('Failed to parse ICE data');
+    } catch {
       return;
     }
 
     const candidateObj = payload?.candidate || payload;
-    if (!candidateObj) {
-      console.warn('Invalid ICE candidate');
-      return;
-    }
+    if (!candidateObj) return;
 
-    // Determine which PC this ICE belongs to
     let pc: RTCPeerConnection | null = null;
     if (fromId === this.publisherId) {
       pc = this.subscribePC;
@@ -420,17 +363,12 @@ export class WebRTCService {
       pc = this.publishPC;
     }
 
-    if (!pc) {
-      console.warn('No matching PC for ICE from:', fromId);
-      return;
-    }
+    if (!pc) return;
 
     try {
       if (pc.remoteDescription && pc.remoteDescription.type) {
         await pc.addIceCandidate(new RTCIceCandidate(candidateObj));
-        console.log('✅ ICE candidate added');
       } else {
-        console.log('📦 Buffering ICE candidate');
         this.bufferIce(fromId, candidateObj);
       }
     } catch (error) {
@@ -454,8 +392,6 @@ export class WebRTCService {
     const pc = peerId === this.publisherId ? this.subscribePC : this.publishPC;
     if (!pc || !pc.remoteDescription) return;
 
-    console.log(`📦 Flushing ${candidates.length} buffered ICE candidates`);
-
     for (const candidate of candidates) {
       try {
         await pc.addIceCandidate(new RTCIceCandidate(candidate));
@@ -470,10 +406,8 @@ export class WebRTCService {
   // Handle peer leaving
   private handleLeave(msg: SignalMessage): void {
     const leftId = msg.targetId;
-    console.log('👋 Peer left:', leftId);
 
     if (leftId === this.publisherId) {
-      // Publisher left
       if (this.subscribePC) {
         this.subscribePC.close();
         this.subscribePC = null;
@@ -483,7 +417,6 @@ export class WebRTCService {
     }
 
     if (leftId === this.subscriberId) {
-      // Subscriber left
       if (this.publishPC) {
         this.publishPC.close();
         this.publishPC = null;
@@ -494,14 +427,10 @@ export class WebRTCService {
 
   // Send message to server
   private sendMessage(msg: any): void {
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-      console.error('WebSocket not open');
-      return;
-    }
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
 
     try {
       this.ws.send(JSON.stringify(msg));
-      console.log('📤 Sent:', msg.type);
     } catch (error) {
       console.error('Failed to send message:', error);
     }
@@ -509,8 +438,6 @@ export class WebRTCService {
 
   // Disconnect and cleanup
   disconnect(): void {
-    console.log('🔌 Disconnecting...');
-    
     if (this.ws) {
       this.ws.close();
       this.ws = null;
@@ -521,13 +448,11 @@ export class WebRTCService {
 
   // Cleanup resources
   private cleanup(): void {
-    // Stop local stream
     if (this.localStream) {
       this.localStream.getTracks().forEach(track => track.stop());
       this.localStream = null;
     }
 
-    // Close peer connections
     if (this.publishPC) {
       this.publishPC.close();
       this.publishPC = null;
@@ -538,7 +463,6 @@ export class WebRTCService {
       this.subscribePC = null;
     }
 
-    // Clear state
     this.myId = null;
     this.publisherId = null;
     this.subscriberId = null;

@@ -35,17 +35,10 @@ export default function App() {
 
   // Initialize WebRTC service
   useEffect(() => {
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('🔧 [APP] Initializing WebRTC service (once on mount)');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    
     webrtcRef.current = new WebRTCService({
-      onConnectionStateChange: () => {
-        // Connection state changes are handled by other callbacks
-      },
+      onConnectionStateChange: () => {},
       onRoleAssigned: (role, targetId) => {
         const shortId = targetId.slice(0, 8);
-        console.log('🎭 [APP] Role assigned:', role, 'Target:', shortId);
         if (role === "publisher") {
           setSendingTo(shortId);
         } else if (role === "subscriber") {
@@ -53,30 +46,21 @@ export default function App() {
         }
       },
       onRemoteStream: (stream) => {
-        console.log('📺 [APP] Remote stream received');
         setRemoteStream(stream);
       },
       onLocalStream: (stream) => {
-        console.log('📹 [APP] Local stream received');
         setLocalStream(stream);
       },
       onPeerLeft: () => {
-        console.log('👋 [APP] Peer left, resetting remote stream');
-        // Reset remote stream when peer disconnects, stay on ConnectedScreen
         setRemoteStream(null);
       },
-      onMyIdReceived: (id) => {
-        console.log('🆔 [APP] My ID received:', id);
-      },
+      onMyIdReceived: (_id) => {},
     });
 
-    console.log('✅ [APP] WebRTC service initialized');
-
     return () => {
-      console.log('🧹 [APP] Cleaning up WebRTC service (component unmount)');
       webrtcRef.current?.disconnect();
     };
-  }, []); // Empty dependency array - only initialize once!
+  }, []);
 
   const isPermissionError = (error: unknown): boolean =>
     error instanceof Error &&
@@ -85,36 +69,17 @@ export default function App() {
       error.message.includes("Permission"));
 
   const connectAndTransition = async () => {
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('🚀 [APP] Starting connection process...');
-    console.log('🚀 [APP] Target URL:', WS_URL);
-    console.log('━━━━━���━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    
     try {
-      console.log('📞 [APP] Calling webrtc.connect()...');
       await webrtcRef.current?.connect(WS_URL);
-      
-      console.log('✅ [APP] WebSocket connection established!');
-      console.log('⏱️ [APP] Transitioning to connected screen in', MATCHING_ANIMATION_DURATION, 'ms');
 
       matchingTimeoutRef.current = window.setTimeout(() => {
-        console.log('✅ [APP] Transition to connected screen');
         setAppState("connected");
       }, MATCHING_ANIMATION_DURATION);
     } catch (error) {
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.error('❌ [APP] Connection failed');
-      console.error('❌ [APP] Error:', error);
-      console.error('❌ [APP] Error type:', (error as Error)?.name);
-      console.error('❌ [APP] Error message:', (error as Error)?.message);
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      
       if (isPermissionError(error)) {
-        console.log('🚫 [APP] Camera permission error detected');
         setShowPermissionDialog(true);
         setAppState("welcome");
       } else {
-        console.log('⚠️ [APP] Server connection failed, continuing anyway...');
         // Fallback mode: request camera directly since WebSocket didn't trigger it
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -122,17 +87,14 @@ export default function App() {
             audio: false,
           });
           setLocalStream(stream);
-          console.log('✅ [APP] Local stream acquired in fallback mode');
         } catch (camError) {
           if (isPermissionError(camError)) {
             setShowPermissionDialog(true);
             setAppState("welcome");
             return;
           }
-          console.error('❌ [APP] Camera failed in fallback mode:', camError);
         }
         setTimeout(() => {
-          console.log('⚠️ [APP] Transition to connected screen (fallback mode)');
           setAppState("connected");
         }, MATCHING_ANIMATION_DURATION);
       }
