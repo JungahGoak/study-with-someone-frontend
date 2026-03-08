@@ -3,6 +3,7 @@ import { VideoFrame } from "./VideoFrame";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
 import { useTranslation } from "../utils/i18n";
+import helpImage from "../assets/help_two.webp";
 
 interface ConnectedScreenProps {
   onDisconnect: (elapsedTime: number) => void;
@@ -10,10 +11,6 @@ interface ConnectedScreenProps {
   receivingFrom: string;
   localStream?: MediaStream | null;
   remoteStream?: MediaStream | null;
-  showMeAsAvatar?: boolean;
-  showOtherAsAvatar?: boolean;
-  onToggleMyAvatar?: () => void;
-  onToggleOtherAvatar?: () => void;
 }
 
 export function ConnectedScreen({
@@ -22,10 +19,6 @@ export function ConnectedScreen({
   receivingFrom,
   localStream,
   remoteStream,
-  showMeAsAvatar = false,
-  showOtherAsAvatar = false,
-  onToggleMyAvatar,
-  onToggleOtherAvatar,
 }: ConnectedScreenProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [showTooltip, setShowTooltip] = useState(true);
@@ -62,7 +55,6 @@ export function ConnectedScreen({
                 isActive={true}
                 isLocal={true}
                 stream={localStream}
-                showAsAvatar={showMeAsAvatar}
               />
             </div>
 
@@ -75,20 +67,6 @@ export function ConnectedScreen({
               </div>
             </div>
           </div>
-          
-          {/* Avatar toggle for my video */}
-          {onToggleMyAvatar && (
-            <button
-              onClick={onToggleMyAvatar}
-              className={`mt-3 px-3 py-1.5 border-2 border-white pixel-border text-[9px] md:text-[10px] pixel-font transition-all duration-100 ${
-                showMeAsAvatar
-                  ? "bg-blue-600 hover:bg-blue-700 text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)]"
-                  : "bg-transparent hover:bg-white/10 text-white"
-              }`}
-            >
-              ☐ {t.showMeAsAvatar}
-            </button>
-          )}
         </div>
 
         {/* Right Eye - Receiving video */}
@@ -100,7 +78,6 @@ export function ConnectedScreen({
                 isActive={true}
                 isLocal={false}
                 stream={remoteStream}
-                showAsAvatar={showOtherAsAvatar}
               />
             </div>
 
@@ -113,13 +90,13 @@ export function ConnectedScreen({
               </div>
             </div>
 
-            {/* Info Button - positioned to the right outside - only show when remote stream is connected */}
+            {/* Info Button - inside circle top-right */}
             {remoteStream && !showTooltip && (
               <button
                 onClick={() => setShowTooltip(true)}
-                className="absolute top-1/2 -translate-y-1/2 -right-12 md:-right-16 bg-white hover:bg-gray-100 border-3 md:border-4 border-black pixel-border p-2 md:p-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,0.8)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] md:hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,0.8)] hover:translate-x-[2px] hover:translate-y-[2px] md:hover:translate-x-[3px] md:hover:translate-y-[3px] transition-all duration-100 z-30"
+                className="absolute top-2 right-2 md:top-3 md:right-3 bg-black border-2 md:border-4 border-white rounded-md pixel-border w-8 h-8 md:w-10 md:h-10 flex items-center justify-center hover:bg-white/10 transition-colors shadow-[2px_2px_0px_0px_rgba(255,255,255,0.5)] z-20"
               >
-                <span className="pixel-font text-black text-sm md:text-base">
+                <span className="pixel-font text-white text-sm md:text-base">
                   !
                 </span>
               </button>
@@ -148,36 +125,23 @@ export function ConnectedScreen({
                     ×
                   </button>
 
-                  <p className="pixel-font text-black text-[9px] md:text-[11px] leading-relaxed pr-6">
-                    I CANNOT SEE
-                    <br />
-                    YOUR VIDEO.
-                    <br />
-                    <br />
-                    YOUR VIDEO IS
-                    <br />
-                    SENDING TO
-                    <br />
-                    ANOTHER PERSON.
+                  <p className="pixel-font text-black text-[11px] md:text-[13px] leading-relaxed pr-6">
+                    {t.cannotSeeVideo.split('\n').map((line, i) => (
+                      <span key={i}>
+                        {line}
+                        {i < t.cannotSeeVideo.split('\n').length - 1 && <br />}
+                      </span>
+                    ))}
                   </p>
+                  <img
+                    src={helpImage}
+                    alt="connection diagram"
+                    className="w-full h-auto mt-3"
+                  />
                 </div>
               </div>
             )}
           </div>
-          
-          {/* Avatar toggle for other's video */}
-          {onToggleOtherAvatar && (
-            <button
-              onClick={onToggleOtherAvatar}
-              className={`mt-3 px-3 py-1.5 border-2 border-white pixel-border text-[9px] md:text-[10px] pixel-font transition-all duration-100 ${
-                showOtherAsAvatar
-                  ? "bg-purple-600 hover:bg-purple-700 text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)]"
-                  : "bg-transparent hover:bg-white/10 text-white"
-              }`}
-            >
-              ☐ {t.showOtherAsAvatar}
-            </button>
-          )}
         </div>
       </div>
 

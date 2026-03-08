@@ -13,7 +13,7 @@ export function PixelBackground({ zoom = false }: PixelBackgroundProps) {
         className="w-full h-full object-cover transition-transform duration-2000 ease-in-out"
         style={{ 
           imageRendering: 'pixelated',
-          transform: zoom ? 'scale(300)' : 'scale(1)'
+          transform: zoom ? 'scale(800)' : 'scale(1)'
         }}
       />
     </div>

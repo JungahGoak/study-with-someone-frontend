@@ -23,6 +23,7 @@ export function HelpButton() {
       {/* Help Button */}
       <button
         onClick={() => setIsOpen(true)}
+        aria-label={t.helpTitle}
         className="fixed bottom-4 right-4 z-50 w-12 h-12 md:w-14 md:h-14 bg-black border-3 md:border-4 border-white rounded-md pixel-border flex items-center justify-center hover:bg-white/10 transition-colors shadow-[4px_4px_0px_0px_rgba(255,255,255,0.5)] hover:scale-110 active:scale-95"
       >
         <span className="pixel-font text-white text-lg md:text-xl">
@@ -68,7 +69,7 @@ export function HelpButton() {
                 </div>
 
                 {/* Content */}
-                <div className="space-y-4 md:space-y-6 pixel-font text-white/80 text-[10px] md:text-[10px] leading-relaxed">
+                <div className="space-y-4 md:space-y-6 pixel-font text-white/80 text-[11px] md:text-[12px] leading-relaxed">
                   {/* 서비스 소개 */}
                   <div className="space-y-2 md:space-y-3">
                     <h3 className="text-white flex items-center gap-2 text-xs md:text-sm">
