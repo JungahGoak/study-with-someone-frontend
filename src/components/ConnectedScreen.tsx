@@ -3,6 +3,7 @@ import { VideoFrame } from "./VideoFrame";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
 import { useTranslation } from "../utils/i18n";
+import helpImage from "../assets/help_two.webp";
 
 interface ConnectedScreenProps {
   onDisconnect: (elapsedTime: number) => void;
@@ -93,9 +94,9 @@ export function ConnectedScreen({
             {remoteStream && !showTooltip && (
               <button
                 onClick={() => setShowTooltip(true)}
-                className="absolute top-4 right-4 md:top-6 md:right-6 bg-white hover:bg-gray-100 border-2 md:border-4 border-black pixel-border w-7 h-7 md:w-9 md:h-9 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-100 z-20"
+                className="absolute top-2 right-2 md:top-3 md:right-3 bg-black border-2 md:border-4 border-white rounded-md pixel-border w-8 h-8 md:w-10 md:h-10 flex items-center justify-center hover:bg-white/10 transition-colors shadow-[2px_2px_0px_0px_rgba(255,255,255,0.5)] z-20"
               >
-                <span className="pixel-font text-black text-sm md:text-base">
+                <span className="pixel-font text-white text-sm md:text-base">
                   !
                 </span>
               </button>
@@ -132,6 +133,11 @@ export function ConnectedScreen({
                       </span>
                     ))}
                   </p>
+                  <img
+                    src={helpImage}
+                    alt="connection diagram"
+                    className="w-full h-auto mt-3"
+                  />
                 </div>
               </div>
             )}
