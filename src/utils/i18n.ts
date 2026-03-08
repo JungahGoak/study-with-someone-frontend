@@ -16,6 +16,7 @@ const translations = {
     sendingTo: "전송 중",
     receivingFrom: "수신 중",
     end: "종료",
+    cannotSeeVideo: "안녕! 난 널 볼 수 없어.\n너의 영상은 다른사람에게 전송되고 있어.",
 
     // VideoFrame
     waitingForSomeone: "연결 대기 중",
@@ -81,6 +82,7 @@ const translations = {
     sendingTo: "SENDING TO",
     receivingFrom: "RECEIVING FROM",
     end: "END",
+    cannotSeeVideo: "Hi! I CANNOT SEE\nYOUR VIDEO.\n\nYOUR VIDEO IS\nSENDING TO\nANOTHER PERSON.",
 
     // VideoFrame
     waitingForSomeone: "WAITING FOR\nSOMEONE",

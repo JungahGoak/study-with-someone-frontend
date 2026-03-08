@@ -89,11 +89,11 @@ export function ConnectedScreen({
               </div>
             </div>
 
-            {/* Info Button - positioned to the right outside - only show when remote stream is connected */}
+            {/* Info Button - inside circle top-right */}
             {remoteStream && !showTooltip && (
               <button
                 onClick={() => setShowTooltip(true)}
-                className="absolute top-1/2 -translate-y-1/2 -right-12 md:-right-16 bg-white hover:bg-gray-100 border-3 md:border-4 border-black pixel-border p-2 md:p-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,0.8)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] md:hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,0.8)] hover:translate-x-[2px] hover:translate-y-[2px] md:hover:translate-x-[3px] md:hover:translate-y-[3px] transition-all duration-100 z-30"
+                className="absolute top-4 right-4 md:top-6 md:right-6 bg-white hover:bg-gray-100 border-2 md:border-4 border-black pixel-border w-7 h-7 md:w-9 md:h-9 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-100 z-20"
               >
                 <span className="pixel-font text-black text-sm md:text-base">
                   !
@@ -125,16 +125,12 @@ export function ConnectedScreen({
                   </button>
 
                   <p className="pixel-font text-black text-[9px] md:text-[11px] leading-relaxed pr-6">
-                    I CANNOT SEE
-                    <br />
-                    YOUR VIDEO.
-                    <br />
-                    <br />
-                    YOUR VIDEO IS
-                    <br />
-                    SENDING TO
-                    <br />
-                    ANOTHER PERSON.
+                    {t.cannotSeeVideo.split('\n').map((line, i) => (
+                      <span key={i}>
+                        {line}
+                        {i < t.cannotSeeVideo.split('\n').length - 1 && <br />}
+                      </span>
+                    ))}
                   </p>
                 </div>
               </div>
