@@ -10,10 +10,6 @@ interface ConnectedScreenProps {
   receivingFrom: string;
   localStream?: MediaStream | null;
   remoteStream?: MediaStream | null;
-  showMeAsAvatar?: boolean;
-  showOtherAsAvatar?: boolean;
-  onToggleMyAvatar?: () => void;
-  onToggleOtherAvatar?: () => void;
 }
 
 export function ConnectedScreen({
@@ -22,10 +18,6 @@ export function ConnectedScreen({
   receivingFrom,
   localStream,
   remoteStream,
-  showMeAsAvatar = false,
-  showOtherAsAvatar = false,
-  onToggleMyAvatar,
-  onToggleOtherAvatar,
 }: ConnectedScreenProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [showTooltip, setShowTooltip] = useState(true);
@@ -62,7 +54,6 @@ export function ConnectedScreen({
                 isActive={true}
                 isLocal={true}
                 stream={localStream}
-                showAsAvatar={showMeAsAvatar}
               />
             </div>
 
@@ -75,20 +66,6 @@ export function ConnectedScreen({
               </div>
             </div>
           </div>
-          
-          {/* Avatar toggle for my video */}
-          {onToggleMyAvatar && (
-            <button
-              onClick={onToggleMyAvatar}
-              className={`mt-3 px-3 py-1.5 border-2 border-white pixel-border text-[9px] md:text-[10px] pixel-font transition-all duration-100 ${
-                showMeAsAvatar
-                  ? "bg-blue-600 hover:bg-blue-700 text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)]"
-                  : "bg-transparent hover:bg-white/10 text-white"
-              }`}
-            >
-              ☐ {t.showMeAsAvatar}
-            </button>
-          )}
         </div>
 
         {/* Right Eye - Receiving video */}
@@ -100,7 +77,6 @@ export function ConnectedScreen({
                 isActive={true}
                 isLocal={false}
                 stream={remoteStream}
-                showAsAvatar={showOtherAsAvatar}
               />
             </div>
 
@@ -164,20 +140,6 @@ export function ConnectedScreen({
               </div>
             )}
           </div>
-          
-          {/* Avatar toggle for other's video */}
-          {onToggleOtherAvatar && (
-            <button
-              onClick={onToggleOtherAvatar}
-              className={`mt-3 px-3 py-1.5 border-2 border-white pixel-border text-[9px] md:text-[10px] pixel-font transition-all duration-100 ${
-                showOtherAsAvatar
-                  ? "bg-purple-600 hover:bg-purple-700 text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)]"
-                  : "bg-transparent hover:bg-white/10 text-white"
-              }`}
-            >
-              ☐ {t.showOtherAsAvatar}
-            </button>
-          )}
         </div>
       </div>
 

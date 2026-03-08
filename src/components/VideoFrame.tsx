@@ -1,30 +1,20 @@
 import { VideoOff } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from '../utils/i18n';
-import { useAvatarRenderer } from '../hooks/useAvatarRenderer';
 
 interface VideoFrameProps {
   isActive: boolean;
   isLocal?: boolean;
   stream?: MediaStream | null;
-  showAsAvatar?: boolean;
 }
 
-export function VideoFrame({ 
-  isActive, 
-  isLocal = false, 
+export function VideoFrame({
+  isActive,
+  isLocal = false,
   stream,
-  showAsAvatar = false
 }: VideoFrameProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const t = useTranslation();
-  
-  // Avatar renderer hook
-  const avatarCanvasRef = useAvatarRenderer({
-    stream,
-    enabled: showAsAvatar && !!stream,
-    isLocal,
-  });
 
   useEffect(() => {
     if (videoRef.current && stream) {
@@ -36,26 +26,14 @@ export function VideoFrame({
   return (
     <div className="w-full h-full relative">
       {isActive && stream ? (
-        <>
-          {showAsAvatar ? (
-            // Show avatar canvas
-            <canvas
-              ref={avatarCanvasRef}
-              className="w-full h-full object-cover"
-              style={{ imageRendering: 'pixelated' }}
-            />
-          ) : (
-            // Show regular video
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted={isLocal}
-              className="w-full h-full object-cover"
-              style={{ imageRendering: 'pixelated' }}
-            />
-          )}
-        </>
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted={isLocal}
+          className="w-full h-full object-cover"
+          style={{ imageRendering: 'pixelated' }}
+        />
       ) : isActive ? (
         <div className="w-full h-full bg-black flex flex-col items-center justify-center relative">
           {/* Share message - only show for remote (not local) */}
