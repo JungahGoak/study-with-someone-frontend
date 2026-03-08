@@ -32,7 +32,6 @@ export function VideoFrame({
           playsInline
           muted={isLocal}
           className="w-full h-full object-cover"
-          style={{ imageRendering: 'pixelated' }}
         />
       ) : isActive ? (
         <div className="w-full h-full bg-black flex flex-col items-center justify-center relative">
