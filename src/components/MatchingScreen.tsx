@@ -1,7 +1,7 @@
-import { useTranslation } from "../utils/i18n";
+import { getTranslation } from "../utils/i18n";
 
 export function MatchingScreen() {
-  const t = useTranslation();
+  const t = getTranslation();
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4 z-20">

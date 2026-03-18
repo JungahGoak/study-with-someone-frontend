@@ -1,6 +1,6 @@
 import { VideoOff } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { useTranslation } from '../utils/i18n';
+import { getTranslation } from '../utils/i18n';
 
 interface VideoFrameProps {
   isActive: boolean;
@@ -14,12 +14,17 @@ export function VideoFrame({
   stream,
 }: VideoFrameProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const t = useTranslation();
+  const t = getTranslation();
 
   useEffect(() => {
-    if (videoRef.current && stream) {
-      videoRef.current.srcObject = stream;
+    if (videoRef.current) {
+      videoRef.current.srcObject = stream ?? null;
     }
+    return () => {
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
+    };
   }, [stream]);
 
   // Binocular circular view with pixel style

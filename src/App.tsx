@@ -8,30 +8,24 @@ import { ConnectedScreen } from "./components/ConnectedScreen";
 import { ResultScreen } from "./components/ResultScreen";
 import { CameraPermissionDialog } from "./components/CameraPermissionDialog";
 import { HelpButton } from "./components/HelpButton";
-import {
-  WebRTCService,
-  ConnectionState,
-} from "./services/webrtc";
-import { useTranslation } from "./utils/i18n";
+import { WebRTCService } from "./services/webrtc";
+import { getTranslation } from "./utils/i18n";
 
 type AppState = "welcome" | "matching" | "connected" | "result";
 
-const SERVER_IP = "api.study-with-someone.com";
-const WS_URL = `wss://${SERVER_IP}/signal`;
+const WS_URL = import.meta.env.VITE_WS_URL as string;
 const MATCHING_ANIMATION_DURATION = 2000;
 
 export default function App() {
-  const t = useTranslation();
+  const t = getTranslation();
   const [appState, setAppState] = useState<AppState>("welcome");
-  const [sendingTo, setSendingTo] = useState("");
-  const [receivingFrom, setReceivingFrom] = useState("");
   const [localStream, setLocalStream] =
     useState<MediaStream | null>(null);
   const [remoteStream, setRemoteStream] =
     useState<MediaStream | null>(null);
   const [showPermissionDialog, setShowPermissionDialog] =
     useState(false);
-  const [testElapsedTime, setTestElapsedTime] = useState(0);
+  const [elapsedTime, setTestElapsedTime] = useState(0);
 
   const webrtcRef = useRef<WebRTCService | null>(null);
   const matchingTimeoutRef = useRef<number | null>(null);
@@ -41,14 +35,7 @@ export default function App() {
   useEffect(() => {
     webrtcRef.current = new WebRTCService({
       onConnectionStateChange: () => {},
-      onRoleAssigned: (role, targetId) => {
-        const shortId = targetId.slice(0, 8);
-        if (role === "publisher") {
-          setSendingTo(shortId);
-        } else if (role === "subscriber") {
-          setReceivingFrom(shortId);
-        }
-      },
+      onRoleAssigned: () => {},
       onRemoteStream: (stream) => {
         setRemoteStream(stream);
       },
@@ -58,7 +45,6 @@ export default function App() {
       onPeerLeft: () => {
         setRemoteStream(null);
       },
-      onMyIdReceived: (_id) => {},
     });
 
     return () => {
@@ -100,7 +86,7 @@ export default function App() {
             return;
           }
         }
-        setTimeout(() => {
+        matchingTimeoutRef.current = window.setTimeout(() => {
           setAppState("connected");
         }, MATCHING_ANIMATION_DURATION);
       }
@@ -119,8 +105,6 @@ export default function App() {
       fallbackStreamRef.current.getTracks().forEach(track => track.stop());
       fallbackStreamRef.current = null;
     }
-    setSendingTo("");
-    setReceivingFrom("");
     setLocalStream(null);
     setRemoteStream(null);
   };
@@ -149,7 +133,6 @@ export default function App() {
   };
 
   const handleResultGoHome = () => {
-    webrtcRef.current?.disconnect();
     setAppState("welcome");
     resetConnectionState();
     setTestElapsedTime(0);
@@ -191,8 +174,6 @@ export default function App() {
         <ConnectedScreen
           key="connected"
           onDisconnect={handleDisconnect}
-          sendingTo={sendingTo || "연결 중..."}
-          receivingFrom={receivingFrom || "연결 중..."}
           localStream={localStream}
           remoteStream={remoteStream}
         />
@@ -201,9 +182,8 @@ export default function App() {
       {appState === "result" && (
         <ResultScreen
           key="result"
-          elapsedTime={testElapsedTime}
+          elapsedTime={elapsedTime}
           onGoHome={handleResultGoHome}
-          onRetry={handleResultRetry}
         />
       )}
     </div>

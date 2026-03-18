@@ -2,27 +2,24 @@ import { PhoneOff } from "lucide-react";
 import { VideoFrame } from "./VideoFrame";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
-import { useTranslation } from "../utils/i18n";
+import { getTranslation } from "../utils/i18n";
+import { formatTime } from "../utils/time";
 import helpImage from "../assets/help_two.webp";
 
 interface ConnectedScreenProps {
   onDisconnect: (elapsedTime: number) => void;
-  sendingTo: string;
-  receivingFrom: string;
   localStream?: MediaStream | null;
   remoteStream?: MediaStream | null;
 }
 
 export function ConnectedScreen({
   onDisconnect,
-  sendingTo,
-  receivingFrom,
   localStream,
   remoteStream,
 }: ConnectedScreenProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [showTooltip, setShowTooltip] = useState(true);
-  const t = useTranslation();
+  const t = getTranslation();
 
   // Timer effect
   useEffect(() => {
@@ -35,13 +32,6 @@ export function ConnectedScreen({
 
     return () => clearInterval(interval);
   }, []);
-
-  const formatTime = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  };
 
   return (
     <div className="min-h-screen flex flex-col bg-black relative z-30 overflow-y-auto md:h-screen md:overflow-hidden animate-in fade-in duration-500">

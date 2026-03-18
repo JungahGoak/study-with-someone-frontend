@@ -20,5 +20,11 @@
     server: {
       port: 3000,
       open: true,
+      proxy: {
+        '/viewers': {
+          target: 'https://api.study-with-someone.com',
+          changeOrigin: true,
+        },
+      },
     },
   });

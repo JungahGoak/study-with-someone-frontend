@@ -10,13 +10,13 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "./ui/button";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
-import { useTranslation } from "../utils/i18n";
+import { getTranslation } from "../utils/i18n";
 import image1 from "../assets/help_one.webp";
 import image2 from "../assets/help_two.webp";
 
 export function HelpButton() {
   const [isOpen, setIsOpen] = useState(false);
-  const t = useTranslation();
+  const t = getTranslation();
 
   return (
     <>

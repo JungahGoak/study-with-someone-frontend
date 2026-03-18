@@ -1,18 +1,59 @@
 
-  <!DOCTYPE html>
-  <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' wss://api.study-with-someone.com; worker-src blob:; object-src 'none'; base-uri 'self';" />
-      <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
-      <meta http-equiv="Permissions-Policy" content="camera=*, microphone=(), geolocation=()" />
-      <title>study-with-someone</title>
-    </head>
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <body>
-      <div id="root"></div>
-      <script type="module" src="/src/main.tsx"></script>
-    </body>
-  </html>
-  
+    <!-- SEO -->
+    <title>Study With Someone | 낯선 누군가와 함께 공부하기</title>
+    <meta name="description" content="혼자면 유튜브, 함께면 집중. 낯선 학습자와 화면을 나누며 함께 공부하는 서비스예요." />
+    <meta name="keywords" content="함께공부, 스터디, 공부자극, 집중, study with someone, 같이공부" />
+    <meta name="author" content="Study With Someone" />
+    <link rel="canonical" href="https://www.study-with-someone.com" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.study-with-someone.com" />
+    <meta property="og:title" content="Study With Someone | 낯선 누군가와 함께 공부하기" />
+    <meta property="og:description" content="혼자면 유튜브, 함께면 집중. 낯선 학습자와 화면을 나누며 함께 공부하는 서비스예요." />
+    <meta property="og:image" content="https://www.study-with-someone.com/og-image.png" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Study With Someone | 낯선 누군가와 함께 공부하기" />
+    <meta name="twitter:description" content="혼자면 유튜브, 함께면 집중. 낯선 학습자와 화면을 나누며 함께 공부하는 서비스예요." />
+    <meta name="twitter:image" content="https://www.study-with-someone.com/og-image.png" />
+
+    <!-- Security -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' wss://api.study-with-someone.com https://api.study-with-someone.com; worker-src blob:; object-src 'none'; base-uri 'self';" />
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Permissions-Policy" content="camera=*, microphone=(), geolocation=()" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Study With Someone",
+      "url": "https://www.study-with-someone.com",
+      "description": "낯선 학습자와 화면을 나누며 함께 공부하는 서비스",
+      "applicationCategory": "EducationApplication",
+      "operatingSystem": "Web",
+      "inLanguage": ["ko", "en"],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      }
+    }
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

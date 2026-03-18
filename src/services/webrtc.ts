@@ -1,6 +1,3 @@
-// WebRTC Service for Noop (InLoop)
-// Handles signaling, peer connections, and media streaming
-
 export type ConnectionRole = 'publisher' | 'subscriber' | null;
 export type ConnectionState = 'disconnected' | 'connecting' | 'connected' | 'failed';
 
@@ -17,7 +14,6 @@ interface WebRTCCallbacks {
   onRemoteStream: (stream: MediaStream) => void;
   onLocalStream: (stream: MediaStream) => void;
   onPeerLeft: () => void;
-  onMyIdReceived: (id: string) => void;
 }
 
 export class WebRTCService {
@@ -103,17 +99,13 @@ export class WebRTCService {
   private async ensureLocalStream(): Promise<MediaStream> {
     if (this.localStream) return this.localStream;
 
-    try {
-      this.localStream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: false
-      });
+    this.localStream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false
+    });
 
-      this.callbacks.onLocalStream(this.localStream);
-      return this.localStream;
-    } catch (error) {
-      throw error;
-    }
+    this.callbacks.onLocalStream(this.localStream);
+    return this.localStream;
   }
 
   // Handle incoming signaling messages
@@ -127,7 +119,6 @@ export class WebRTCService {
 
     if (msg.myId) {
       this.myId = msg.myId;
-      this.callbacks.onMyIdReceived(msg.myId);
     }
 
     switch (msg.type) {

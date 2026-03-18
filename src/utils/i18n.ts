@@ -42,6 +42,11 @@ const translations = {
     copyLink: "링크 복사",
     linkCopied: "링크가 복사되었습니다!",
 
+    // ViewerCount
+    currentUsers: "접속자",
+    users: "명",
+    refreshCount: "새로고침",
+
     // Error
     connectionError:
       "서버에 연결할 수 없어요. 혼자 공부 모드로 진행합니다.",
@@ -120,6 +125,11 @@ const translations = {
     copyLink: "COPY LINK",
     linkCopied: "Link copied!",
 
+    // ViewerCount
+    currentUsers: "Online:",
+    users: "",
+    refreshCount: "Refresh",
+
     // Error
     connectionError:
       "Couldn't connect to server. Starting in camera-only mode.",
@@ -167,7 +177,7 @@ export function detectLanguage(): Language {
 }
 
 // Get translation
-export function useTranslation() {
+export function getTranslation() {
   const language = detectLanguage();
   return translations[language];
 }

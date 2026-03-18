@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { Camera, AlertCircle } from 'lucide-react';
 import { Button } from './ui/button';
-import { useTranslation } from '../utils/i18n';
+import { getTranslation } from '../utils/i18n';
 
 interface CameraPermissionDialogProps {
   isOpen: boolean;
@@ -10,7 +10,7 @@ interface CameraPermissionDialogProps {
 }
 
 export function CameraPermissionDialog({ isOpen, onRetry, onCancel }: CameraPermissionDialogProps) {
-  const t = useTranslation();
+  const t = getTranslation();
 
   return (
     <AnimatePresence>
