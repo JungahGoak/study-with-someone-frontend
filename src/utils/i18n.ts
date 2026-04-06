@@ -47,6 +47,11 @@ const translations = {
     users: "명",
     refreshCount: "새로고침",
 
+    // CapacityExceeded
+    capacityExceededTitle: "지금은 들어갈 수 없어요.",
+    capacityExceededMessage: "{} 명만 들어올 수 있어요.",
+    capacityExceededClose: "닫기",
+
     // Error
     connectionError:
       "서버에 연결할 수 없어요. 혼자 공부 모드로 진행합니다.",
@@ -129,6 +134,11 @@ const translations = {
     currentUsers: "Online:",
     users: "",
     refreshCount: "Refresh",
+
+    // CapacityExceeded
+    capacityExceededTitle: "지금은 들어갈 수 없어요.",
+    capacityExceededMessage: "{} 명만 들어올 수 있어요.",
+    capacityExceededClose: "닫기",
 
     // Error
     connectionError:

@@ -37,10 +37,10 @@ export function ConnectedScreen({
     <div className="min-h-screen flex flex-col bg-black relative z-30 overflow-y-auto md:h-screen md:overflow-hidden animate-in fade-in duration-500">
       <div className="flex-1 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-8 p-4 md:p-4 py-6 md:py-0">
         {/* Left Eye - My video */}
-        <div className="flex flex-col items-center justify-center w-full max-w-[280px] md:max-w-xl">
-          <div className="relative w-full aspect-square">
-            {/* Pixel style circular frame */}
-            <div className="absolute inset-0 rounded-full overflow-hidden border-4 md:border-8 border-white pixel-border shadow-[0_0_0_4px_rgba(0,0,0,1)]">
+        <div className="flex flex-col items-center justify-center w-full max-w-[320px] md:max-w-2xl">
+          <div className="relative w-full" style={{ aspectRatio: '4/3' }}>
+            {/* Pixel style rounded rectangle frame */}
+            <div className="absolute inset-0 rounded-lg overflow-hidden border-4 md:border-8 border-white pixel-border shadow-[0_0_0_4px_rgba(0,0,0,1)]">
               <VideoFrame
                 isActive={true}
                 isLocal={true}
@@ -60,10 +60,10 @@ export function ConnectedScreen({
         </div>
 
         {/* Right Eye - Receiving video */}
-        <div className="flex flex-col items-center justify-center w-full max-w-[280px] md:max-w-xl">
-          <div className="relative w-full aspect-square">
-            {/* Pixel style circular frame */}
-            <div className="absolute inset-0 rounded-full overflow-hidden border-4 md:border-8 border-white pixel-border shadow-[0_0_0_4px_rgba(0,0,0,1)]">
+        <div className="flex flex-col items-center justify-center w-full max-w-[320px] md:max-w-2xl">
+          <div className="relative w-full" style={{ aspectRatio: '4/3' }}>
+            {/* Pixel style rounded rectangle frame */}
+            <div className="absolute inset-0 rounded-lg overflow-hidden border-4 md:border-8 border-white pixel-border shadow-[0_0_0_4px_rgba(0,0,0,1)]">
               <VideoFrame
                 isActive={true}
                 isLocal={false}

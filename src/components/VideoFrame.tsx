@@ -29,7 +29,7 @@ export function VideoFrame({
 
   // Binocular circular view with pixel style
   return (
-    <div className="w-full h-full relative">
+    <div className="absolute inset-0">
       {isActive && stream ? (
         <video
           ref={videoRef}
