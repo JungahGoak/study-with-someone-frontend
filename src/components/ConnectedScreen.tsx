@@ -4,7 +4,6 @@ import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
 import { getTranslation } from "../utils/i18n";
 import { formatTime } from "../utils/time";
-import helpImage from "../assets/help_two.webp";
 
 interface ConnectedScreenProps {
   onDisconnect: (elapsedTime: number) => void;
@@ -95,7 +94,7 @@ export function ConnectedScreen({
             {/* Tooltip speech bubble - slides in from the right - only show when remote stream is connected */}
             {remoteStream && (
               <div
-                className={`fixed top-1/2 -translate-y-1/2 right-0 w-64 md:w-80 z-40 transition-transform duration-300 ease-in-out ${
+                className={`fixed top-1/2 -translate-y-1/2 right-0 w-36 md:w-40 z-40 transition-transform duration-300 ease-in-out ${
                   showTooltip
                     ? "translate-x-0"
                     : "translate-x-full"
@@ -116,18 +115,8 @@ export function ConnectedScreen({
                   </button>
 
                   <p className="pixel-font text-black text-[11px] md:text-[13px] leading-relaxed pr-6">
-                    {t.cannotSeeVideo.split('\n').map((line, i) => (
-                      <span key={i}>
-                        {line}
-                        {i < t.cannotSeeVideo.split('\n').length - 1 && <br />}
-                      </span>
-                    ))}
+                    {t.cannotSeeVideo}
                   </p>
-                  <img
-                    src={helpImage}
-                    alt="connection diagram"
-                    className="w-full h-auto mt-3"
-                  />
                 </div>
               </div>
             )}
