@@ -16,8 +16,7 @@ const translations = {
     sendingTo: "내 화면 공유 중",
     receivingFrom: "상대방 화면",
     end: "공부 마치기",
-    cannotSeeVideo:
-      "안녕!\n나는 너를 볼 수 없어.\n너는 다른 사람한테 보여.",
+    cannotSeeVideo: "안녕!\n",
 
     // VideoFrame
     waitingForSomeone: "함께할 사람을\n기다리는 중",
@@ -63,7 +62,7 @@ const translations = {
     // Help sections
     serviceIntroTitle: "서비스 소개",
     serviceIntroContent:
-      "STUDY WITH SOMEONE은 낯선 학습자와\n화면을 공유하며 함께 공부하는 서비스예요.",
+      "1:1 스터디 방송의 스트리머이자 시청자가 되어보세요.\nSTUDY WITH SOMEONE은 나만의 스터디 스트리머와\n시청자를 매칭하는 서비스예요.",
 
     howItWorksTitle: "작동 방식",
     notBidirectional: "❌ 나와 상대방이 서로를 볼 수 없어요.",
@@ -85,7 +84,7 @@ const translations = {
     connectionIssue3: "페이지를 새로고침하고 다시 시도해보세요",
 
     usageTitle: "이용 안내",
-    usage1: "원활한 연결을 위해 최소 3명이 필요해요",
+    usage1: "접속자가 없으면 매칭되지 않을 수 있어요",
     usage2:
       "누군가 나가거나 새로 들어오면, 연결이 자동으로 다시 맞춰져요",
     usage3: "친구에게 링크를 공유해서 함께해보세요!",
