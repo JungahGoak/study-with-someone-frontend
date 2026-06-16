@@ -55,10 +55,6 @@ const translations = {
     connectionError:
       "서버에 연결할 수 없어요. 혼자 공부 모드로 진행합니다.",
 
-    // Filters
-    sunglassesFilter: "선글라스",
-    aiLoading: "AI 분석 중...",
-
     // HelpDialog
     helpTitle: "HELP",
     close: "닫기",
@@ -146,10 +142,6 @@ const translations = {
     // Error
     connectionError:
       "Couldn't connect to server. Starting in camera-only mode.",
-
-    // Filters
-    sunglassesFilter: "SUNGLASSES",
-    aiLoading: "AI LOADING...",
 
     // HelpDialog
     helpTitle: "HELP",

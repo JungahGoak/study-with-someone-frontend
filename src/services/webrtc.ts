@@ -26,7 +26,6 @@ export class WebRTCService {
   private subscriberId: string | null = null; // who I'm publishing to
 
   private localStream: MediaStream | null = null;
-  private videoSender: RTCRtpSender | null = null;
   private callbacks: WebRTCCallbacks;
 
   private pendingIce = new Map<string, RTCIceCandidateInit[]>();
@@ -165,15 +164,11 @@ export class WebRTCService {
       this.publishPC.close();
     }
 
-    this.videoSender = null;
     this.publishPC = this.createPublishPC(targetId);
 
     if (this.localStream) {
       this.localStream.getTracks().forEach(track => {
-        const sender = this.publishPC!.addTrack(track, this.localStream!);
-        if (track.kind === 'video') {
-          this.videoSender = sender;
-        }
+        this.publishPC!.addTrack(track, this.localStream!);
       });
     }
 
@@ -431,7 +426,6 @@ export class WebRTCService {
         this.publishPC.close();
         this.publishPC = null;
       }
-      this.videoSender = null;
       this.subscriberId = null;
     }
   }
@@ -469,8 +463,6 @@ export class WebRTCService {
       this.publishPC = null;
     }
 
-    this.videoSender = null;
-
     if (this.subscribePC) {
       this.subscribePC.close();
       this.subscribePC = null;
@@ -481,20 +473,6 @@ export class WebRTCService {
     this.subscriberId = null;
     this.pendingIce.clear();
     this.pendingOffers.clear();
-  }
-
-  // Replace the outgoing video track without renegotiation
-  async replaceVideoTrack(newTrack: MediaStreamTrack): Promise<void> {
-    if (!this.videoSender) return;
-    try {
-      await this.videoSender.replaceTrack(newTrack);
-    } catch (err) {
-      console.error('Failed to replace video track:', err);
-    }
-  }
-
-  getLocalStream(): MediaStream | null {
-    return this.localStream;
   }
 
   // Get current state

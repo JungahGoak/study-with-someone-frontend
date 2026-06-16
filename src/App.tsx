@@ -125,17 +125,6 @@ export default function App() {
     setAppState("welcome");
   };
 
-  const handleFilteredTrack = async (track: MediaStreamTrack | null) => {
-    if (track) {
-      await webrtcRef.current?.replaceVideoTrack(track);
-    } else {
-      const original = webrtcRef.current?.getLocalStream()?.getVideoTracks()[0];
-      if (original) {
-        await webrtcRef.current?.replaceVideoTrack(original);
-      }
-    }
-  };
-
   const handleDisconnect = (elapsedTime: number) => {
     setTestElapsedTime(elapsedTime);
     webrtcRef.current?.disconnect();
@@ -187,7 +176,6 @@ export default function App() {
           onDisconnect={handleDisconnect}
           localStream={localStream}
           remoteStream={remoteStream}
-          onFilteredTrack={handleFilteredTrack}
         />
       )}
 
