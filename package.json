@@ -21,6 +21,6 @@
       },
       "scripts": {
             "dev": "vite",
-            "build": "vite build"
+            "build": "mkdir -p public/mediapipe-wasm && cp node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.js node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.wasm public/mediapipe-wasm/ && vite build"
       }
 }

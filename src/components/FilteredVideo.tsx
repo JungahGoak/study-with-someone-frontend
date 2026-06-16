@@ -164,11 +164,15 @@ export function FilteredVideo({ stream, filters, onCanvasStream }: FilteredVideo
           ctx.drawImage(video, 0, 0);
           if (filtersRef.current.sunglasses && faceReadyRef.current && faceLandmarkerRef.current) {
             try {
-              const res = faceLandmarkerRef.current.detectForVideo(video, performance.now());
+              // Pass canvas (not video) to avoid WebGL framebuffer zero-size errors
+              // on some platforms; canvas already has the current frame drawn above.
+              const res = faceLandmarkerRef.current.detectForVideo(canvas, performance.now());
               res.faceLandmarks.forEach(lms =>
                 drawSunglasses(ctx, lms, canvas.width, canvas.height)
               );
-            } catch {}
+            } catch (e) {
+              console.error('[FilteredVideo] detectForVideo error:', e);
+            }
           }
         }
       }
