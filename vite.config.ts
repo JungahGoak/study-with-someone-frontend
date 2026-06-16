@@ -1,10 +1,22 @@
 
-  import { defineConfig } from 'vite';
+  import { defineConfig, createLogger } from 'vite';
   import react from '@vitejs/plugin-react-swc';
   import path from 'path';
 
+  // Suppress missing source map warning from @mediapipe/tasks-vision
+  const logger = createLogger();
+  const originalWarn = logger.warn.bind(logger);
+  logger.warn = (msg, options) => {
+    if (msg.includes('Failed to load source map') && msg.includes('@mediapipe')) return;
+    originalWarn(msg, options);
+  };
+
   export default defineConfig({
+    customLogger: logger,
     plugins: [react()],
+    optimizeDeps: {
+      exclude: ['@mediapipe/tasks-vision'],
+    },
     resolve: {
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
       alias: {
