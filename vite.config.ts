@@ -7,8 +7,9 @@
   const logger = createLogger();
   const originalWarn = logger.warn.bind(logger);
   logger.warn = (msg, options) => {
-    if (msg.includes('Failed to load source map') && msg.includes('@mediapipe')) return;
-    originalWarn(msg, options);
+    const text = String(msg);
+    if (text.includes('Failed to load source map') && text.includes('@mediapipe')) return;
+    originalWarn(text, options);
   };
 
   export default defineConfig({
