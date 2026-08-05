@@ -11,6 +11,8 @@ export function FilterControls({ filters, onToggle }: FilterControlsProps) {
 
   return (
     <button
+      type="button"
+      aria-pressed={filters.sunglasses}
       onClick={onToggle}
       className={`pixel-font text-xs md:text-xs rounded-md border-3 md:border-4 border-white pixel-border px-6 md:px-8 h-10 md:h-10 transition-all duration-100 ${
         filters.sunglasses
