@@ -34,7 +34,7 @@ export function ConnectedScreen({
   }, []);
 
   const handleFilterToggle = () => {
-    setFilters(prev => ({ sunglasses: !prev.sunglasses }));
+    setFilters(prev => ({ ...prev, sunglasses: !prev.sunglasses }));
   };
 
   const handleCanvasStream = (canvasStream: MediaStream | null) => {
