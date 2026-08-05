@@ -135,11 +135,16 @@ export function FilteredVideo({ stream, filters, onCanvasStream }: FilteredVideo
   const faceLandmarkerRef = useRef<FaceLandmarkerType | null>(null);
   const faceReadyRef = useRef(false);
   const filtersRef = useRef(filters);
+  const onCanvasStreamRef = useRef(onCanvasStream);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     filtersRef.current = filters;
   }, [filters]);
+
+  useEffect(() => {
+    onCanvasStreamRef.current = onCanvasStream;
+  }, [onCanvasStream]);
 
   // Wire up hidden video
   useEffect(() => {
@@ -209,16 +214,15 @@ export function FilteredVideo({ stream, filters, onCanvasStream }: FilteredVideo
     const id = requestAnimationFrame(() => {
       try {
         const cs = (canvas as HTMLCanvasElement & { captureStream(fps?: number): MediaStream }).captureStream(30);
-        onCanvasStream?.(cs);
+        onCanvasStreamRef.current?.(cs);
       } catch (err) {
         console.error('captureStream failed:', err);
       }
     });
     return () => {
       cancelAnimationFrame(id);
-      onCanvasStream?.(null);
+      onCanvasStreamRef.current?.(null);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
