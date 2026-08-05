@@ -33,5 +33,8 @@ pnpm-lock.yaml
 # Vite cache
 .vite/
 
+# Generated MediaPipe WASM assets
+public/mediapipe-wasm/
+
 # TypeScript
 *.tsbuildinfo
