@@ -18,8 +18,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Lock files (pick one to keep)
-package-lock.json
+# Other package managers
 yarn.lock
 pnpm-lock.yaml
 

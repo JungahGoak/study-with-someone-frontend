@@ -29,12 +29,14 @@ export default function App() {
 
   const webrtcRef = useRef<WebRTCService | null>(null);
   const matchingTimeoutRef = useRef<number | null>(null);
-  const fallbackStreamRef = useRef<MediaStream | null>(null);
+  const attempt = useRef(0);
 
   // Initialize WebRTC service
   useEffect(() => {
     webrtcRef.current = new WebRTCService({
-      onConnectionStateChange: () => {},
+      onConnectionStateChange: (state) => {
+        if (state === "disconnected") handleFailure();
+      },
       onRoleAssigned: () => {},
       onRemoteStream: (stream) => {
         setRemoteStream(stream);
@@ -48,7 +50,10 @@ export default function App() {
     });
 
     return () => {
+      attempt.current++;
+      clearMatchingTimeout();
       webrtcRef.current?.disconnect();
+      webrtcRef.current = null;
     };
   }, []);
 
@@ -58,41 +63,6 @@ export default function App() {
       error.name === "PermissionDeniedError" ||
       error.message.includes("Permission"));
 
-  const connectAndTransition = async () => {
-    try {
-      await webrtcRef.current?.connect(WS_URL);
-
-      matchingTimeoutRef.current = window.setTimeout(() => {
-        setAppState("connected");
-      }, MATCHING_ANIMATION_DURATION);
-    } catch (error) {
-      if (isPermissionError(error)) {
-        setShowPermissionDialog(true);
-        setAppState("welcome");
-      } else {
-        // Fallback mode: request camera directly since WebSocket didn't trigger it
-        toast.error(t.connectionError, { duration: 4000 });
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: false,
-          });
-          fallbackStreamRef.current = stream;
-          setLocalStream(stream);
-        } catch (camError) {
-          if (isPermissionError(camError)) {
-            setShowPermissionDialog(true);
-            setAppState("welcome");
-            return;
-          }
-        }
-        matchingTimeoutRef.current = window.setTimeout(() => {
-          setAppState("connected");
-        }, MATCHING_ANIMATION_DURATION);
-      }
-    }
-  };
-
   const clearMatchingTimeout = () => {
     if (matchingTimeoutRef.current) {
       clearTimeout(matchingTimeoutRef.current);
@@ -101,18 +71,35 @@ export default function App() {
   };
 
   const resetConnectionState = () => {
-    if (fallbackStreamRef.current) {
-      fallbackStreamRef.current.getTracks().forEach(track => track.stop());
-      fallbackStreamRef.current = null;
-    }
+    attempt.current++;
+    clearMatchingTimeout();
     setLocalStream(null);
     setRemoteStream(null);
   };
 
+  const handleFailure = (error?: unknown) => {
+    resetConnectionState();
+    setAppState("welcome");
+    if (isPermissionError(error)) {
+      setShowPermissionDialog(true);
+    } else {
+      toast.error(t.connectionError, { duration: 4000 });
+    }
+  };
+
   const handleStart = async () => {
+    const id = ++attempt.current;
     setAppState("matching");
     clearMatchingTimeout();
-    await connectAndTransition();
+    try {
+      await webrtcRef.current?.connect(WS_URL);
+      if (id !== attempt.current) return;
+      matchingTimeoutRef.current = window.setTimeout(() => {
+        if (id === attempt.current) setAppState("connected");
+      }, MATCHING_ANIMATION_DURATION);
+    } catch (error) {
+      if (id === attempt.current) handleFailure(error);
+    }
   };
 
   const handlePermissionRetry = () => {
@@ -125,14 +112,12 @@ export default function App() {
     setAppState("welcome");
   };
 
-  const handleFilteredTrack = async (track: MediaStreamTrack | null) => {
-    if (track) {
+  const sendTrack = async (track: MediaStreamTrack | null) => {
+    const id = attempt.current;
+    try {
       await webrtcRef.current?.replaceVideoTrack(track);
-    } else {
-      const original = webrtcRef.current?.getLocalStream()?.getVideoTracks()[0];
-      if (original) {
-        await webrtcRef.current?.replaceVideoTrack(original);
-      }
+    } catch (error) {
+      if (id === attempt.current) handleFailure(error);
     }
   };
 
@@ -187,7 +172,9 @@ export default function App() {
           onDisconnect={handleDisconnect}
           localStream={localStream}
           remoteStream={remoteStream}
-          onFilteredTrack={handleFilteredTrack}
+          onPauseVideo={() => sendTrack(null)}
+          onFilteredTrack={sendTrack}
+          onRestoreVideo={() => sendTrack(localStream?.getVideoTracks()[0] ?? null)}
         />
       )}
 

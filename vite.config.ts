@@ -12,9 +12,25 @@
     originalWarn(text, options);
   };
 
+  const headers = {
+    'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Content-Security-Policy': "frame-ancestors 'none'",
+  };
+
   export default defineConfig({
+    preview: { headers },
     customLogger: logger,
-    plugins: [react()],
+    plugins: [
+      react(),
+      {
+        name: 'allow-local-backend',
+        apply: 'serve',
+        transformIndexHtml(html) {
+          return html.replace("connect-src 'self'", "connect-src 'self' http://localhost:8080 ws://localhost:8080");
+        },
+      },
+    ],
     optimizeDeps: {
       exclude: ['@mediapipe/tasks-vision'],
     },
@@ -31,6 +47,7 @@
       outDir: 'build',
     },
     server: {
+      headers,
       port: 3000,
       open: true,
       proxy: {

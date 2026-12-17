@@ -11,14 +11,18 @@ interface ConnectedScreenProps {
   onDisconnect: (elapsedTime: number) => void;
   localStream?: MediaStream | null;
   remoteStream?: MediaStream | null;
-  onFilteredTrack?: (track: MediaStreamTrack | null) => void;
+  onPauseVideo: () => void;
+  onFilteredTrack: (track: MediaStreamTrack) => void;
+  onRestoreVideo: () => void;
 }
 
 export function ConnectedScreen({
   onDisconnect,
   localStream,
   remoteStream,
+  onPauseVideo,
   onFilteredTrack,
+  onRestoreVideo,
 }: ConnectedScreenProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [showTooltip, setShowTooltip] = useState(true);
@@ -34,11 +38,14 @@ export function ConnectedScreen({
   }, []);
 
   const handleFilterToggle = () => {
+    if (filters.sunglasses) onRestoreVideo();
+    else onPauseVideo();
     setFilters(prev => ({ ...prev, sunglasses: !prev.sunglasses }));
   };
 
   const handleCanvasStream = (canvasStream: MediaStream | null) => {
-    onFilteredTrack?.(canvasStream?.getVideoTracks()[0] ?? null);
+    const track = canvasStream?.getVideoTracks()[0];
+    if (track && filters.sunglasses) onFilteredTrack(track);
   };
 
   return (

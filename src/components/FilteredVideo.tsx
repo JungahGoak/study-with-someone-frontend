@@ -1,5 +1,7 @@
+import { renderFilteredFrame } from '../utils/filteredFrame';
+import { toast } from 'sonner';
 import { useEffect, useRef, useState } from 'react';
-import type { FaceLandmarker as FaceLandmarkerType, NormalizedLandmark } from '@mediapipe/tasks-vision';
+import type { FaceLandmarker as FaceLandmarkerType } from '@mediapipe/tasks-vision';
 import { getTranslation } from '../utils/i18n';
 
 const WASM_URL = '/mediapipe-wasm';
@@ -38,83 +40,6 @@ const loadFaceLandmarker = (): Promise<FaceLandmarkerType> => {
   return facePromise;
 };
 
-// ─── Drawing ──────────────────────────────────────────────────────────────────
-
-function drawSunglasses(
-  ctx: CanvasRenderingContext2D,
-  landmarks: NormalizedLandmark[],
-  w: number,
-  h: number
-) {
-  if (landmarks.length < 468) return;
-
-  const px = (i: number) => landmarks[i].x * w;
-  const py = (i: number) => landmarks[i].y * h;
-
-  const leftEyeCx = (px(33) + px(133)) / 2;
-  const leftEyeCy = (py(33) + py(133)) / 2;
-  const rightEyeCx = (px(362) + px(263)) / 2;
-  const rightEyeCy = (py(362) + py(263)) / 2;
-
-  const centerX = (leftEyeCx + rightEyeCx) / 2;
-  const centerY = (leftEyeCy + rightEyeCy) / 2;
-  const angle = Math.atan2(rightEyeCy - leftEyeCy, rightEyeCx - leftEyeCx);
-
-  const faceW = Math.abs(px(454) - px(234));
-  if (faceW < 10) return;
-
-  const glassW = faceW * 0.96;
-  const lensW = glassW * 0.43;
-  const bridgeW = glassW * 0.14;
-  const lensH = faceW * 0.27;
-  const armLen = faceW * 0.08;
-  const bw = Math.max(2, faceW * 0.014);
-
-  const startX = -glassW / 2;
-  const startY = -lensH / 2;
-
-  ctx.save();
-  ctx.translate(centerX, centerY);
-  ctx.rotate(angle);
-  ctx.imageSmoothingEnabled = false;
-
-  // Drop shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.fillRect(startX + 4, startY + 4, lensW, lensH);
-  ctx.fillRect(startX + lensW + bridgeW + 4, startY + 4, lensW, lensH);
-
-  // Lenses
-  ctx.fillStyle = 'rgba(8,8,28,0.88)';
-  ctx.fillRect(startX, startY, lensW, lensH);
-  ctx.fillRect(startX + lensW + bridgeW, startY, lensW, lensH);
-
-  // Bridge
-  ctx.fillStyle = 'rgba(40,40,60,0.9)';
-  ctx.fillRect(startX + lensW, startY + lensH * 0.32, bridgeW, lensH * 0.36);
-
-  // Temple arms
-  ctx.fillRect(startX - armLen, startY + lensH * 0.35, armLen, lensH * 0.14);
-  ctx.fillRect(startX + glassW, startY + lensH * 0.35, armLen, lensH * 0.14);
-
-  // Lens shine
-  ctx.fillStyle = 'rgba(255,255,255,0.13)';
-  ctx.fillRect(startX + bw, startY + bw, lensW * 0.42, lensH * 0.38);
-  ctx.fillRect(startX + lensW + bridgeW + bw, startY + bw, lensW * 0.42, lensH * 0.38);
-
-  // Pixel border
-  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-  ctx.lineWidth = bw;
-  ctx.strokeRect(startX + bw / 2, startY + bw / 2, lensW - bw, lensH - bw);
-  ctx.strokeRect(startX + lensW + bridgeW + bw / 2, startY + bw / 2, lensW - bw, lensH - bw);
-
-  // Arm borders
-  ctx.lineWidth = Math.max(1, bw * 0.6);
-  ctx.strokeRect(startX - armLen, startY + lensH * 0.35, armLen, lensH * 0.14);
-  ctx.strokeRect(startX + glassW, startY + lensH * 0.35, armLen, lensH * 0.14);
-
-  ctx.restore();
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export interface FilterState {
@@ -134,13 +59,8 @@ export function FilteredVideo({ stream, filters, onCanvasStream }: FilteredVideo
   const rafRef = useRef<number>(0);
   const faceLandmarkerRef = useRef<FaceLandmarkerType | null>(null);
   const faceReadyRef = useRef(false);
-  const filtersRef = useRef(filters);
   const onCanvasStreamRef = useRef(onCanvasStream);
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    filtersRef.current = filters;
-  }, [filters]);
 
   useEffect(() => {
     onCanvasStreamRef.current = onCanvasStream;
@@ -156,6 +76,8 @@ export function FilteredVideo({ stream, filters, onCanvasStream }: FilteredVideo
 
   // Render loop — runs once on mount
   useEffect(() => {
+    const frame = document.createElement('canvas');
+    const input = frame.getContext('2d');
     const render = () => {
       const video = videoRef.current;
       const canvas = canvasRef.current;
@@ -165,19 +87,11 @@ export function FilteredVideo({ stream, filters, onCanvasStream }: FilteredVideo
           canvas.height = video.videoHeight;
         }
         const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(video, 0, 0);
-          if (filtersRef.current.sunglasses && faceReadyRef.current && faceLandmarkerRef.current) {
-            try {
-              // Pass canvas (not video) to avoid WebGL framebuffer zero-size errors
-              // on some platforms; canvas already has the current frame drawn above.
-              const res = faceLandmarkerRef.current.detectForVideo(canvas, performance.now());
-              res.faceLandmarks.forEach(lms =>
-                drawSunglasses(ctx, lms, canvas.width, canvas.height)
-              );
-            } catch (e) {
-              console.error('[FilteredVideo] detectForVideo error:', e);
-            }
+        if (ctx && input) {
+          try {
+            renderFilteredFrame(ctx, input, video, faceLandmarkerRef.current);
+          } catch (error) {
+            console.error('Face detection failed:', error);
           }
         }
       }
@@ -202,7 +116,10 @@ export function FilteredVideo({ stream, filters, onCanvasStream }: FilteredVideo
       })
       .catch(err => {
         console.error('MediaPipe model load failed:', err);
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+          toast.error(t.filterError);
+        }
       });
     return () => { cancelled = true; };
   }, [filters.sunglasses]);
@@ -211,17 +128,19 @@ export function FilteredVideo({ stream, filters, onCanvasStream }: FilteredVideo
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    let captured: MediaStream | undefined;
     const id = requestAnimationFrame(() => {
       try {
-        const cs = (canvas as HTMLCanvasElement & { captureStream(fps?: number): MediaStream }).captureStream(30);
-        onCanvasStreamRef.current?.(cs);
+        captured = canvas.captureStream(30);
+        onCanvasStreamRef.current?.(captured);
       } catch (err) {
         console.error('captureStream failed:', err);
+        toast.error(t.filterError);
       }
     });
     return () => {
       cancelAnimationFrame(id);
-      onCanvasStreamRef.current?.(null);
+      captured?.getTracks().forEach(track => track.stop());
     };
   }, []);
 
