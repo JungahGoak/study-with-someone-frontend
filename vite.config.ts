@@ -12,9 +12,39 @@
     originalWarn(text, options);
   };
 
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Content-Security-Policy': "frame-ancestors 'none'",
+  };
+
   export default defineConfig({
+    preview: { headers },
     customLogger: logger,
-    plugins: [react()],
+    plugins: [
+      react(),
+      {
+        name: 'cloudflare-static-headers',
+        apply: 'build',
+        generateBundle() {
+          const rules = Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`);
+          this.emitFile({
+            type: 'asset',
+            fileName: '_headers',
+            source: ['/*', ...rules, ''].join('\n'),
+          });
+        },
+      },
+      {
+        name: 'allow-local-backend',
+        apply: 'serve',
+        transformIndexHtml(html) {
+          return html.replace("connect-src 'self'", "connect-src 'self' http://localhost:8080 ws://localhost:8080");
+        },
+      },
+    ],
     optimizeDeps: {
       exclude: ['@mediapipe/tasks-vision'],
     },
@@ -31,6 +61,7 @@
       outDir: 'build',
     },
     server: {
+      headers,
       port: 3000,
       open: true,
       proxy: {

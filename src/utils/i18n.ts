@@ -53,7 +53,8 @@ const translations = {
 
     // Error
     connectionError:
-      "서버에 연결할 수 없어요. 혼자 공부 모드로 진행합니다.",
+      "연결이 종료됐어요. 다시 시도해 주세요.",
+    filterError: "필터 오류로 영상 송출을 멈췄어요. 필터를 끄면 원본 영상이 전송됩니다.",
 
     // Filters
     sunglassesFilter: "선글라스",
@@ -145,7 +146,8 @@ const translations = {
 
     // Error
     connectionError:
-      "Couldn't connect to server. Starting in camera-only mode.",
+      "Connection ended. Please try again.",
+    filterError: "Video paused because the filter failed. Turning it off will send unfiltered video.",
 
     // Filters
     sunglassesFilter: "SUNGLASSES",

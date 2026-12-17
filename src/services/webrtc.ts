@@ -26,6 +26,9 @@ export class WebRTCService {
   private subscriberId: string | null = null; // who I'm publishing to
 
   private localStream: MediaStream | null = null;
+  private cameraRequest: Promise<MediaStream> | null = null;
+  // undefined uses the camera, null pauses output while the filter starts.
+  private outgoingTrack: MediaStreamTrack | null | undefined;
   private videoSender: RTCRtpSender | null = null;
   private callbacks: WebRTCCallbacks;
 
@@ -48,65 +51,67 @@ export class WebRTCService {
 
   // Connect to signaling server
   async connect(serverUrl: string): Promise<void> {
-    if (this.ws && this.ws.readyState !== WebSocket.CLOSED) {
-      this.ws.close();
-      this.ws = null;
-    }
+    this.disconnect();
+    const socket = new WebSocket(serverUrl);
+    this.ws = socket;
 
     return new Promise((resolve, reject) => {
-      try {
-        this.ws = new WebSocket(serverUrl);
-
-        const connectionTimeout = setTimeout(() => {
-          if (this.ws?.readyState !== WebSocket.OPEN) {
-            this.ws?.close();
-            reject(new Error('Connection timeout'));
-          }
-        }, 5000);
-
-        this.ws.onopen = async () => {
-          clearTimeout(connectionTimeout);
-          this.callbacks.onConnectionStateChange('connecting');
-
-          try {
-            await this.ensureLocalStream();
-            resolve();
-          } catch (error) {
-            reject(error);
-          }
-        };
-
-        this.ws.onmessage = (event) => {
-          this.handleSignalMessage(event.data);
-        };
-
-        this.ws.onclose = () => {
-          clearTimeout(connectionTimeout);
-          this.callbacks.onConnectionStateChange('disconnected');
-          this.cleanup();
-        };
-
-        this.ws.onerror = () => {
-          clearTimeout(connectionTimeout);
-          reject(new Error('WebSocket connection failed'));
-        };
-      } catch (error) {
+      const fail = (error: unknown) => {
+        clearTimeout(connectionTimeout);
         reject(error);
-      }
+        if (this.ws === socket) this.disconnect();
+      };
+      const connectionTimeout = setTimeout(() => fail(new Error('Connection timeout')), 5000);
+
+      socket.onopen = async () => {
+        if (this.ws !== socket) return;
+        clearTimeout(connectionTimeout);
+        this.callbacks.onConnectionStateChange('connecting');
+        try {
+          await this.ensureLocalStream();
+          if (this.ws === socket) resolve();
+        } catch (error) {
+          fail(error);
+        }
+      };
+
+      socket.onmessage = (event) => {
+        if (this.ws === socket) void this.handleSignalMessage(event.data);
+      };
+
+      socket.onclose = () => {
+        clearTimeout(connectionTimeout);
+        reject(new Error('Connection closed'));
+        if (this.ws !== socket) return;
+        this.ws = null;
+        this.cleanup();
+        this.callbacks.onConnectionStateChange('disconnected');
+      };
+
+      socket.onerror = () => {
+        if (this.ws !== socket) return;
+        fail(new Error('WebSocket connection failed'));
+        this.callbacks.onConnectionStateChange('disconnected');
+      };
     });
   }
 
-  // Ensure local stream is available
-  private async ensureLocalStream(): Promise<MediaStream> {
-    if (this.localStream) return this.localStream;
-
-    this.localStream = await navigator.mediaDevices.getUserMedia({
+  private ensureLocalStream(): Promise<MediaStream> {
+    if (this.cameraRequest) return this.cameraRequest;
+    const socket = this.ws;
+    this.cameraRequest = navigator.mediaDevices.getUserMedia({
       video: true,
       audio: false
+    }).then(stream => {
+      if (!socket || this.ws !== socket || socket.readyState !== WebSocket.OPEN) {
+        stream.getTracks().forEach(track => track.stop());
+        throw new DOMException('Camera request cancelled', 'AbortError');
+      }
+      this.localStream = stream;
+      this.callbacks.onLocalStream(stream);
+      return stream;
     });
-
-    this.callbacks.onLocalStream(this.localStream);
-    return this.localStream;
+    return this.cameraRequest;
   }
 
   // Handle incoming signaling messages
@@ -118,7 +123,12 @@ export class WebRTCService {
       return;
     }
 
-    if (msg.myId) {
+    if (!msg || typeof msg.type !== 'string') return;
+    if (msg.targetId != null && typeof msg.targetId !== 'string') return;
+    if (msg.myId != null && typeof msg.myId !== 'string') return;
+    if (msg.data != null && typeof msg.data !== 'string') return;
+
+    if (msg.myId && (msg.type === 'PUBLISH' || msg.type === 'SUBSCRIBE')) {
       this.myId = msg.myId;
     }
 
@@ -159,27 +169,23 @@ export class WebRTCService {
 
   // Start publishing (create offer)
   private async startPublishing(targetId: string): Promise<void> {
-    await this.ensureLocalStream();
+    const socket = this.ws;
+    const stream = await this.ensureLocalStream().catch(() => null);
+    if (!stream || socket !== this.ws || this.subscriberId !== targetId) return;
 
-    if (this.publishPC) {
-      this.publishPC.close();
-    }
-
-    this.videoSender = null;
-    this.publishPC = this.createPublishPC(targetId);
-
-    if (this.localStream) {
-      this.localStream.getTracks().forEach(track => {
-        const sender = this.publishPC!.addTrack(track, this.localStream!);
-        if (track.kind === 'video') {
-          this.videoSender = sender;
-        }
-      });
-    }
+    this.publishPC?.close();
+    const pc = this.createPublishPC(targetId);
+    this.publishPC = pc;
+    const track = this.outgoingTrack === undefined ? stream.getVideoTracks()[0] : this.outgoingTrack;
+    this.videoSender = track
+      ? pc.addTrack(track, stream)
+      : pc.addTransceiver('video', { direction: 'sendonly', streams: [stream] }).sender;
 
     try {
-      const offer = await this.publishPC.createOffer();
-      await this.publishPC.setLocalDescription(offer);
+      const offer = await pc.createOffer();
+      if (pc !== this.publishPC) return;
+      await pc.setLocalDescription(offer);
+      if (pc !== this.publishPC) return;
 
       this.sendMessage({
         type: 'OFFER',
@@ -213,7 +219,7 @@ export class WebRTCService {
     const pc = new RTCPeerConnection(this.config);
 
     pc.onicecandidate = (event) => {
-      if (event.candidate) {
+      if (pc === this.publishPC && event.candidate) {
         this.sendMessage({
           type: 'ICE',
           targetId,
@@ -223,7 +229,7 @@ export class WebRTCService {
     };
 
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'connected') {
+      if (pc === this.publishPC && pc.connectionState === 'connected') {
         this.callbacks.onConnectionStateChange('connected');
       }
     };
@@ -236,6 +242,7 @@ export class WebRTCService {
     const pc = new RTCPeerConnection(this.config);
 
     pc.ontrack = (event) => {
+      if (this.subscribePC !== pc) return;
       if (event.streams && event.streams[0]) {
         this.callbacks.onRemoteStream(event.streams[0]);
       } else {
@@ -245,7 +252,7 @@ export class WebRTCService {
     };
 
     pc.onicecandidate = (event) => {
-      if (event.candidate) {
+      if (pc === this.subscribePC && event.candidate) {
         this.sendMessage({
           type: 'ICE',
           targetId,
@@ -255,7 +262,7 @@ export class WebRTCService {
     };
 
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'connected') {
+      if (pc === this.subscribePC && pc.connectionState === 'connected') {
         this.callbacks.onConnectionStateChange('connected');
       }
     };
@@ -275,24 +282,17 @@ export class WebRTCService {
       return;
     }
 
-    if (!payload || !payload.sdp) {
+    if (typeof payload?.sdp !== 'string' || !payload.sdp) return;
+    if (fromId !== this.publisherId || !this.subscribePC) {
       if (this.pendingOffers.size < this.MAX_PENDING_PEERS) {
         this.pendingOffers.set(fromId, msg);
       }
       return;
     }
 
-    if (!this.subscribePC) {
-      await this.startSubscribing(fromId);
-    }
-
-    if (!this.subscribePC) {
-      console.error('Failed to create subscribe PC');
-      return;
-    }
-
+    const pc = this.subscribePC;
     try {
-      await this.subscribePC.setRemoteDescription(
+      await pc.setRemoteDescription(
         new RTCSessionDescription({
           type: 'offer',
           sdp: payload.sdp
@@ -301,8 +301,10 @@ export class WebRTCService {
 
       await this.flushBufferedIce(fromId);
 
-      const answer = await this.subscribePC.createAnswer();
-      await this.subscribePC.setLocalDescription(answer);
+      if (pc !== this.subscribePC) return;
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      if (pc !== this.subscribePC) return;
 
       this.sendMessage({
         type: 'ANSWER',
@@ -326,7 +328,7 @@ export class WebRTCService {
       return;
     }
 
-    if (!payload || !payload.sdp) return;
+    if (fromId !== this.subscriberId || typeof payload?.sdp !== 'string' || !payload.sdp) return;
 
     if (!this.publishPC) {
       console.error('No publish PC to apply answer');
@@ -416,6 +418,9 @@ export class WebRTCService {
   // Handle peer leaving
   private handleLeave(msg: SignalMessage): void {
     const leftId = msg.targetId;
+    if (!leftId) return;
+    this.pendingOffers.delete(leftId);
+    this.pendingIce.delete(leftId);
 
     if (leftId === this.publisherId) {
       if (this.subscribePC) {
@@ -450,8 +455,9 @@ export class WebRTCService {
   // Disconnect and cleanup
   disconnect(): void {
     if (this.ws) {
-      this.ws.close();
+      const socket = this.ws;
       this.ws = null;
+      socket.close();
     }
 
     this.cleanup();
@@ -459,6 +465,8 @@ export class WebRTCService {
 
   // Cleanup resources
   private cleanup(): void {
+    this.cameraRequest = null;
+    this.outgoingTrack = undefined;
     if (this.localStream) {
       this.localStream.getTracks().forEach(track => track.stop());
       this.localStream = null;
@@ -484,12 +492,16 @@ export class WebRTCService {
   }
 
   // Replace the outgoing video track without renegotiation
-  async replaceVideoTrack(newTrack: MediaStreamTrack): Promise<void> {
-    if (!this.videoSender) return;
+  async replaceVideoTrack(newTrack: MediaStreamTrack | null): Promise<void> {
+    this.outgoingTrack = newTrack;
+    const sender = this.videoSender;
+    if (!sender) return;
     try {
-      await this.videoSender.replaceTrack(newTrack);
-    } catch (err) {
-      console.error('Failed to replace video track:', err);
+      await sender.replaceTrack(newTrack);
+    } catch (error) {
+      if (sender !== this.videoSender) return;
+      this.disconnect();
+      throw error;
     }
   }
 
