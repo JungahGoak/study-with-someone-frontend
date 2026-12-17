@@ -35,7 +35,8 @@ function setup() {
     }
     addTransceiver() { return { sender: this.addTrack(null) }; }
     createOffer() { return { type: 'offer', sdp: 'test' }; }
-    setLocalDescription() {}
+    createAnswer() { return { type: 'answer', sdp: 'test' }; }
+    setLocalDescription(description) { this.localDescription = description; }
     setRemoteDescription(description) { this.remoteDescription = description; }
     close() { this.closed = true; }
   };
@@ -126,4 +127,5 @@ test('an early offer waits for a matching subscription', async () => {
   assert.equal(c.peers.length, 0);
   await c.signal({ type: 'SUBSCRIBE', targetId: 'peer' });
   assert.equal(c.peers[0].remoteDescription.type, 'offer');
+  assert.equal(c.peers[0].localDescription.type, 'answer');
 });

@@ -16,13 +16,13 @@ To override these defaults, set `VITE_API_BASE_URL`, `VITE_WS_URL` or `VITE_MAX_
 
 Never put secrets in `.env.production` or any `VITE_` variable. Browser bundles expose these values.
 
-Vite sets the following response headers for development and preview. Configure the production host to send them too. If it already sends a Content Security Policy, add the frame-ancestors directive to that policy.
+### Security headers
 
-```http
-Permissions-Policy: camera=(self), microphone=(), geolocation=()
-Referrer-Policy: strict-origin-when-cross-origin
-Content-Security-Policy: frame-ancestors 'none'
-```
+Vite uses the response headers in `vite.config.ts` for development and preview. The production build writes the same rules to `build/_headers`. Deploy the entire `build/` directory to Cloudflare Pages so that the rules apply to static responses. For a Pages Function or a host that ignores `_headers`, set these headers on the HTTP response directly.
+
+The HTML policy in `index.html` controls resource loading. The HTTP policy adds `frame-ancestors 'none'` to prevent embedding. Keep both policies in place.
+
+After deployment, run `curl -sSI https://www.study-with-someone.com/` and compare the response with `build/_headers`.
 
 ## Video privacy
 
